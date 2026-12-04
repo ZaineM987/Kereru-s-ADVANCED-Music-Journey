@@ -1,0 +1,2281 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>Kererū's Advanced Music Journey</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/tone/14.8.49/Tone.js"></script>
+    <!-- Macron-Verified Typography: Lora (native 700 bold) for serif headings + Inter for crisp editorial UI legibility -->
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Lora:ital,wght@0,600;0,700;1,600&display=swap" rel="stylesheet">
+    <style>
+        /* QA Phase 6 Smartphone Hygiene: Explicit vertical pan-y scrolling across root and body */
+        html, body {
+            font-family: 'Inter', sans-serif;
+            background-color: #f4f7f6; /* Kererū Canopy Cool Mist-Slate */
+            position: fixed;
+            top: 0; left: 0; right: 0; bottom: 0;
+            width: 100%; height: 100%;
+            overflow: hidden;
+            user-select: none;
+            -webkit-user-select: none;
+            overscroll-behavior-y: none;
+            touch-action: pan-y;
+        }
+
+        /* Macron-Locked Serif Headings: Native Lora 700 bold with zero faux-bold synthesis */
+        h1, h2, h3, .serif-heading {
+            font-family: 'Lora', Georgia, serif;
+            font-weight: 700 !important;
+            font-synthesis: none;
+            line-height: 1.25;
+        }
+
+        /* Kererū Canopy Palette Architectural Grid Background */
+        .canopy-grid {
+            background-color: #f4f7f6;
+            background-image:
+                linear-gradient(to right, rgba(6, 95, 70, 0.065) 1px, transparent 1px),
+                linear-gradient(to bottom, rgba(15, 118, 110, 0.065) 1px, transparent 1px),
+                radial-gradient(circle at 18% 22%, rgba(16, 185, 129, 0.12) 0%, transparent 46%),
+                radial-gradient(circle at 84% 76%, rgba(112, 26, 117, 0.06) 0%, transparent 48%);
+            background-size: 44px 44px, 44px 44px, 100% 100%, 100% 100%;
+            z-index: 0;
+        }
+
+        /* Composed Senior-Grade Motion (Gentle hover, crisp success lift—zero cartoonish bouncing) */
+        .animate-float { animation: float 4.8s ease-in-out infinite; transform-origin: bottom center; }
+        @keyframes float {
+            0% { transform: translateY(0px) scale(1); }
+            50% { transform: translateY(-7px) scale(1.015); }
+            100% { transform: translateY(0px) scale(1); }
+        }
+
+        .animate-composed-settle { animation: composed-settle 0.55s cubic-bezier(0.22, 1, 0.36, 1) forwards; }
+        @keyframes composed-settle {
+            0% { transform: translateY(0) scale(1); }
+            45% { transform: translateY(-8px) scale(1.04); }
+            100% { transform: translateY(0) scale(1.01); }
+        }
+
+        .animate-pulse-glow { animation: pulse-glow 3.2s infinite alternate; }
+        @keyframes pulse-glow {
+            0% { box-shadow: 0 0 12px rgba(6, 95, 70, 0.18); }
+            100% { box-shadow: 0 0 24px rgba(112, 26, 117, 0.22); }
+        }
+
+        /* Refined Editorial Tactile Buttons */
+        .game-btn {
+            box-shadow: 0 4px 0px rgba(6, 95, 70, 0.15);
+            transition: all 0.14s cubic-bezier(0.4, 0, 0.2, 1);
+            touch-action: pan-y manipulation;
+        }
+        .game-btn:active:not(:disabled) {
+            transform: translateY(4px) !important;
+            box-shadow: 0 0px 0px rgba(6, 95, 70, 0.15) !important;
+        }
+        .level-locked { filter: grayscale(100%) opacity(0.56); pointer-events: none; }
+
+        .error-shake { animation: shake 0.38s cubic-bezier(.36,.07,.19,.97) both; }
+        @keyframes shake {
+            10%, 90% { transform: translate3d(-2px, 0, 0); }
+            20%, 80% { transform: translate3d(3px, 0, 0); }
+            30%, 50%, 70% { transform: translate3d(-5px, 0, 0); }
+            40%, 60% { transform: translate3d(5px, 0, 0); }
+        }
+
+        .screen-container {
+            transition: transform 0.6s cubic-bezier(0.34, 1.3, 0.64, 1), opacity 0.42s ease-in-out;
+        }
+        .slide-in-right { transform: translateX(0%); opacity: 1; pointer-events: auto; }
+        .slide-out-left { transform: translateX(-100%); opacity: 0; pointer-events: none; }
+        .slide-out-right { transform: translateX(100%); opacity: 0; pointer-events: none; }
+
+        /* Tasteful Canopy-Motif Celebration Particles */
+        .particle {
+            position: absolute;
+            pointer-events: none;
+            animation: pop 0.9s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+            z-index: 100;
+            font-size: 1.55rem;
+        }
+        @keyframes pop {
+            0% { transform: translate(-50%, -50%) scale(0.5); opacity: 0.95; }
+            100% { transform: translate(var(--tx), var(--ty)) scale(1.2) rotate(var(--rot)); opacity: 0; }
+        }
+
+        /* Crisp Milestone Indicators */
+        .milestone-filled {
+            filter: grayscale(0%) opacity(1) drop-shadow(0 0 4px rgba(15, 118, 110, 0.45));
+            transform: scale(1.08);
+            transition: all 0.3s cubic-bezier(0.34, 1.56, 0.64, 1);
+        }
+        .milestone-empty {
+            filter: grayscale(100%) opacity(0.32);
+            transform: scale(0.92);
+            transition: all 0.3s;
+        }
+
+        /* Smartphone Scroll System */
+        .scroll-area {
+            -webkit-overflow-scrolling: touch;
+            overscroll-behavior-y: contain;
+            touch-action: pan-y !important;
+            overflow-y: auto !important;
+            overflow-x: hidden;
+            height: 100%;
+        }
+        .scroll-area * {
+            touch-action: pan-y manipulation;
+        }
+        .scroll-area::-webkit-scrollbar { width: 8px; }
+        .scroll-area::-webkit-scrollbar-track { background: rgba(6, 95, 70, 0.08); border-radius: 10px; }
+        .scroll-area::-webkit-scrollbar-thumb { background: rgba(15, 118, 110, 0.42); border-radius: 10px; border: 2px solid transparent; background-clip: padding-box; }
+
+        /* Active TTS Focus Ring in Canopy Emerald */
+        .tts-active {
+            box-shadow: 0 0 0 4px rgba(6, 95, 70, 0.38);
+            border-color: #065f46 !important;
+            transform: scale(1.01);
+            transition: all 0.22s ease-in-out;
+        }
+
+        /* Editorial Case Brief Pointer */
+        .case-brief-card { position: relative; touch-action: pan-y manipulation; }
+        .case-brief-card::after {
+            content: '';
+            position: absolute;
+            bottom: -14px;
+            left: 50%;
+            transform: translateX(-50%);
+            border-width: 14px 14px 0;
+            border-style: solid;
+            border-color: #ffffff transparent transparent transparent;
+            display: block;
+            width: 0;
+            z-index: 1;
+        }
+        .case-brief-card::before {
+            content: '';
+            position: absolute;
+            bottom: -18px;
+            left: 50%;
+            transform: translateX(-50%);
+            border-width: 18px 18px 0;
+            border-style: solid;
+            border-color: #0f766e transparent transparent transparent;
+            display: block;
+            width: 0;
+            z-index: 0;
+        }
+
+        .canopy-element {
+            position: absolute;
+            opacity: 0.18;
+            animation: drift linear infinite;
+            pointer-events: none;
+            z-index: 0;
+            font-size: 2.6rem;
+            filter: drop-shadow(0 3px 6px rgba(6, 95, 70, 0.08));
+        }
+        @keyframes drift {
+            from { transform: translateX(-18vw) rotate(0deg); }
+            to { transform: translateX(118vw) rotate(360deg); }
+        }
+
+        .canopy-spotlight {
+            position: absolute;
+            top: -12%;
+            left: -8%;
+            width: 400px;
+            height: 400px;
+            background: radial-gradient(circle, rgba(16, 185, 129, 0.14) 0%, rgba(112, 26, 117, 0.05) 45%, rgba(244, 247, 246, 0) 72%);
+            border-radius: 50%;
+            animation: pulse-mist 6.5s infinite alternate;
+            pointer-events: none;
+            z-index: 0;
+        }
+        @keyframes pulse-mist {
+            0% { transform: scale(1); }
+            100% { transform: scale(1.18); }
+        }
+
+        #level-visual div { font-size: 3.1rem !important; line-height: 1 !important; }
+        @media (min-width: 640px) { #level-visual div { font-size: 4.25rem !important; } }
+    </style>
+</head>
+<body>
+
+    <!-- Kererū Canopy Architectural Background -->
+    <div class="absolute inset-0 pointer-events-none overflow-hidden canopy-grid">
+        <div class="canopy-spotlight"></div>
+        <div class="canopy-element" style="top: 14%; animation-duration: 58s; font-size: 2.8rem;">🌿</div>
+        <div class="canopy-element" style="top: 38%; animation-duration: 72s; animation-delay: -22s; font-size: 2.5rem;">🎼</div>
+        <div class="canopy-element" style="top: 62%; animation-duration: 64s; animation-delay: -11s; font-size: 2.7rem;">🍃</div>
+        <div class="canopy-element" style="top: 80%; animation-duration: 76s; animation-delay: -34s; font-size: 2.4rem;">🎻</div>
+        <div class="absolute bottom-0 w-full h-1/2 bg-gradient-to-t from-emerald-100/55 via-teal-50/25 to-transparent opacity-80"></div>
+    </div>
+
+    <!-- Aotearoa Native Wildlife SVGs (Upgraded Flagship Kererū + 9 Native Companion Species) -->
+    <template id="svg-kereru">
+        <svg viewBox="0 0 120 120" class="w-24 h-24 sm:w-36 sm:h-36 drop-shadow-xl" aria-label="Kererū">
+            <defs>
+                <linearGradient id="kereru-head-grad" x1="0%" y1="0%" x2="100%" y2="100%">
+                    <stop offset="0%" stop-color="#0f766e"/>
+                    <stop offset="55%" stop-color="#065f46"/>
+                    <stop offset="100%" stop-color="#047857"/>
+                </linearGradient>
+                <linearGradient id="kereru-plum-sheen" x1="0%" y1="0%" x2="100%" y2="100%">
+                    <stop offset="0%" stop-color="#881337"/>
+                    <stop offset="52%" stop-color="#701a75"/>
+                    <stop offset="100%" stop-color="#0f766e"/>
+                </linearGradient>
+                <linearGradient id="kereru-wing-grad" x1="0%" y1="0%" x2="100%" y2="100%">
+                    <stop offset="0%" stop-color="#065f46"/>
+                    <stop offset="55%" stop-color="#115e59"/>
+                    <stop offset="100%" stop-color="#4c1d4b"/>
+                </linearGradient>
+            </defs>
+            <!-- Ground Shadow -->
+            <ellipse cx="60" cy="110" rx="34" ry="6" fill="#064e3b" opacity="0.14"/>
+            <!-- Broad Fan Tail -->
+            <path d="M30,78 L11,98 Q18,105 33,100 L48,88 Z" fill="#134e4a"/>
+            <path d="M16,96 Q25,99 35,96" stroke="#cbd5e1" stroke-width="2" fill="none" opacity="0.55"/>
+            <!-- Crimson Feet -->
+            <path d="M51,95 L48,106 M48,106 L41,108 M48,106 L49,110 M48,106 L55,108" stroke="#be123c" stroke-width="3.2" stroke-linecap="round"/>
+            <path d="M68,95 L71,106 M71,106 L64,108 M71,106 L72,110 M71,106 L78,108" stroke="#be123c" stroke-width="3.2" stroke-linecap="round"/>
+            <!-- Regal Plump Kererū Body -->
+            <ellipse cx="58" cy="69" rx="31" ry="29" fill="#065f46"/>
+            <!-- Crisp Snow-White Chest Singlet -->
+            <path d="M52,50 C70,48 85,57 86,73 C86,88 73,97 58,97 C46,97 41,87 43,73 C44,61 46,53 52,50 Z" fill="#ffffff"/>
+            <!-- Iridescent Bronze-Plum Collar Sheen -->
+            <path d="M44,44 C56,52 72,53 81,44 C82,53 73,59 61,59 C49,59 42,53 44,44 Z" fill="url(#kereru-plum-sheen)"/>
+            <!-- Layered Iridescent Emerald-Plum Wing -->
+            <path d="M30,57 C23,71 31,89 50,87 C58,86 60,72 54,59 C48,49 36,48 30,57 Z" fill="url(#kereru-wing-grad)"/>
+            <path d="M33,66 Q43,64 52,69 M33,74 Q44,73 53,77" stroke="#5eead4" stroke-width="1.6" fill="none" stroke-linecap="round" opacity="0.45"/>
+            <!-- Acoustic Wave & Musical Medallion Emblem -->
+            <circle cx="67" cy="73" r="8" fill="#065f46" stroke="#701a75" stroke-width="2"/>
+            <path d="M65.2,76.5 L65.2,69.8 L70.5,68.3 L70.5,75" fill="none" stroke="#f8fafc" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/>
+            <circle cx="64.1" cy="76.5" r="1.5" fill="#f8fafc"/>
+            <circle cx="69.4" cy="75" r="1.5" fill="#f8fafc"/>
+            <!-- Iridescent Teal-Emerald Head -->
+            <circle cx="64" cy="34" r="18" fill="url(#kereru-head-grad)"/>
+            <!-- Subtle Crown Shimmer -->
+            <path d="M52,24 Q63,16 74,24" fill="none" stroke="#34d399" stroke-width="2" stroke-linecap="round" opacity="0.6"/>
+            <!-- Crimson Beak with Pale Tip -->
+            <path d="M79,31 Q93,33 95,38 Q86,41 78,39 Z" fill="#e11d48" stroke="#881337" stroke-width="1" stroke-linejoin="round"/>
+            <path d="M89,34.5 Q94,36.5 94.5,38 Q91,39 88,38.5 Z" fill="#fecdd3"/>
+            <!-- Crimson Eye Ring & Bright Catchlight -->
+            <circle cx="70" cy="32" r="4.2" fill="#e11d48"/>
+            <circle cx="70.3" cy="32" r="2.5" fill="#0f172a"/>
+            <circle cx="69.4" cy="31" r="1" fill="#ffffff"/>
+        </svg>
+    </template>
+
+    <template id="svg-tui"><svg viewBox="0 0 100 100" class="w-24 h-24 sm:w-32 sm:h-32 drop-shadow-xl"><path d="M28,82 Q50,92 67,70 Q77,38 60,28 Q38,28 28,50 Z" fill="#0f2937"/><path d="M35,54 Q52,44 64,62 Q48,74 35,54 Z" fill="#0f766e" opacity="0.65"/><circle cx="56" cy="58" r="7" fill="#ffffff" filter="drop-shadow(0 2px 3px rgba(0,0,0,0.3))"/><circle cx="62" cy="59" r="5" fill="#f8fafc"/><circle cx="66" cy="35" r="2.5" fill="#ffffff"/><circle cx="66.5" cy="35" r="1.5" fill="#000"/><path d="M69,32 Q87,36 70,41 Z" fill="#1e293b"/></svg></template>
+    <template id="svg-piwakawaka"><svg viewBox="0 0 100 100" class="w-24 h-24 sm:w-32 sm:h-32 drop-shadow-xl"><path d="M40,55 C40,40 50,30 65,30 C75,30 80,40 75,55 C70,70 50,75 40,55 Z" fill="#8B5A2B"/><path d="M60,35 C70,35 75,45 70,55 Z" fill="#4A3020"/><ellipse cx="55" cy="50" rx="15" ry="10" fill="#E6DCC8"/><path d="M75,45 L85,42 L78,50 Z" fill="#333"/><circle cx="65" cy="40" r="3" fill="#000"/><circle cx="66" cy="39" r="1" fill="#fff"/><path d="M45,55 C20,40 10,60 15,80 C30,70 45,75 55,65 Z" fill="#A08060"/><path d="M15,80 C25,85 45,85 55,75" fill="none" stroke="#fff" stroke-width="2"/><path d="M50,70 L45,85 M55,70 L55,85" stroke="#333" stroke-width="2"/></svg></template>
+    <template id="svg-kiwi"><svg viewBox="0 0 100 100" class="w-24 h-24 sm:w-32 sm:h-32 drop-shadow-xl"><path d="M40,75 L40,90 M35,90 L45,90 M60,75 L60,90 M55,90 L65,90" stroke="#d97736" stroke-width="4" stroke-linecap="round"/><ellipse cx="52" cy="55" rx="34" ry="25" fill="#5c4033"/><circle cx="26" cy="45" r="15" fill="#5c4033"/><path d="M13,50 Q5,65 2,82" stroke="#e8c39e" stroke-width="4" fill="none" stroke-linecap="round"/><circle cx="21" cy="42" r="2.5" fill="#000"/></svg></template>
+    <template id="svg-kea"><svg viewBox="0 0 100 100" class="w-24 h-24 sm:w-32 sm:h-32 drop-shadow-xl"><path d="M40,80 L40,90 M55,80 L55,90" stroke="#333" stroke-width="4" stroke-linecap="round"/><path d="M20,60 L5,85 L25,75 Z" fill="#4d5e3c"/><ellipse cx="45" cy="55" rx="25" ry="30" fill="#5e6b45"/><path d="M40,55 C55,55 60,70 45,75 Z" fill="#d95e16"/><circle cx="60" cy="35" r="18" fill="#5e6b45"/><path d="M75,30 C90,30 90,50 80,55 C85,45 80,40 75,40 Z" fill="#4a4a4a"/><circle cx="65" cy="32" r="2.5" fill="#000"/></svg></template>
+    <template id="svg-whio"><svg viewBox="0 0 100 100" class="w-24 h-24 sm:w-32 sm:h-32 drop-shadow-xl"><ellipse cx="50" cy="60" rx="35" ry="25" fill="#5A6B7C"/><circle cx="75" cy="40" r="15" fill="#5A6B7C"/><path d="M70,55 Q80,80 40,85 Z" fill="#8B4513"/><path d="M85,35 Q98,40 88,45 Z" fill="#f1f5f9"/><circle cx="78" cy="35" r="2.5" fill="#fbbf24"/><circle cx="78" cy="35" r="1.2" fill="#000"/></svg></template>
+    <template id="svg-ruru"><svg viewBox="0 0 100 100" class="w-24 h-24 sm:w-32 sm:h-32 drop-shadow-xl"><ellipse cx="50" cy="65" rx="30" ry="25" fill="#5C4033"/><circle cx="50" cy="35" r="22" fill="#4A3020"/><circle cx="40" cy="35" r="8" fill="#F4C430"/><circle cx="60" cy="35" r="8" fill="#F4C430"/><circle cx="40" cy="35" r="3" fill="#000"/><circle cx="60" cy="35" r="3" fill="#000"/><path d="M45,45 L55,45 L50,55 Z" fill="#111"/></svg></template>
+    <template id="svg-takahe"><svg viewBox="0 0 100 100" class="w-24 h-24 sm:w-32 sm:h-32 drop-shadow-xl"><ellipse cx="45" cy="60" rx="35" ry="30" fill="#1e3a8a"/><path d="M22,55 Q42,42 58,64 Q40,76 22,55 Z" fill="#0d9488" opacity="0.7"/><ellipse cx="70" cy="40" rx="15" ry="18" fill="#1e3a8a"/><path d="M80,30 Q95,45 80,55 Z" fill="#dc2626"/><circle cx="75" cy="35" r="2.5" fill="#000"/><path d="M35,80 L35,95 M55,80 L55,95" stroke="#dc2626" stroke-width="4" stroke-linecap="round"/></svg></template>
+    <template id="svg-kekeno"><svg viewBox="0 0 100 100" class="w-24 h-24 sm:w-32 sm:h-32 drop-shadow-xl"><path d="M10,85 C30,95 70,95 80,70 C90,40 75,20 60,25 C50,28 45,45 35,55 C20,70 10,70 10,85 Z" fill="#4a4441"/><path d="M40,70 C50,85 70,80 60,65 Z" fill="#302c2a"/><circle cx="65" cy="35" r="3" fill="#000"/><circle cx="80" cy="32" r="4" fill="#1a1a1a"/><path d="M82,35 L95,40 M82,38 L93,45" stroke="#000" stroke-width="1.5" stroke-linecap="round"/></svg></template>
+    <template id="svg-kakapo">
+        <svg viewBox="0 0 120 120" class="w-24 h-24 sm:w-32 sm:h-32 drop-shadow-xl" aria-label="Kākāpō">
+            <ellipse cx="60" cy="108" rx="34" ry="7" fill="#064e3b" opacity="0.14"/>
+            <path d="M25,74 Q10,86 18,98 Q32,96 42,84 Z" fill="#3f6212"/>
+            <path d="M48,92 L45,104 M45,104 L38,106 M45,104 L46,108 M45,104 L52,106" stroke="#78716c" stroke-width="3.5" stroke-linecap="round"/>
+            <path d="M70,92 L72,104 M72,104 L65,106 M72,104 L73,108 M72,104 L80,106" stroke="#78716c" stroke-width="3.5" stroke-linecap="round"/>
+            <ellipse cx="58" cy="68" rx="33" ry="32" fill="#4d7c0f"/>
+            <ellipse cx="64" cy="73" rx="22" ry="23" fill="#84cc16" opacity="0.55"/>
+            <path d="M31,56 C24,72 34,90 54,87 C64,85 68,72 60,58 C54,48 38,46 31,56 Z" fill="#3f6212"/>
+            <path d="M35,64 Q45,62 54,66 M34,73 Q46,71 57,75 M39,81 Q48,80 55,82" stroke="#1a2e05" stroke-width="2.2" fill="none" stroke-linecap="round" opacity="0.7"/>
+            <circle cx="64" cy="39" r="24" fill="#65a30d"/>
+            <path d="M46,35 C46,24 57,22 64,28 C71,22 83,25 83,37 C83,49 74,55 64,53 C53,55 46,47 46,35 Z" fill="#ecfccb"/>
+            <circle cx="55" cy="37" r="4.5" fill="#1c1917"/>
+            <circle cx="74" cy="37" r="4.5" fill="#1c1917"/>
+            <circle cx="53.6" cy="35.6" r="1.5" fill="#ffffff"/>
+            <circle cx="72.6" cy="35.6" r="1.5" fill="#ffffff"/>
+            <path d="M58,41 Q64,38 71,41 L64.5,54 Z" fill="#d6d3d1" stroke="#78716c" stroke-width="1.2" stroke-linejoin="round"/>
+            <path d="M57,46 L48,49 M58,49 L50,54 M72,46 L81,49 M71,49 L79,54" stroke="#a3e635" stroke-width="1.4" stroke-linecap="round"/>
+        </svg>
+    </template>
+
+    <!-- Mobile-Optimized Top-Right Controls (5-Control Compact Bar: Educator, Music, SFX, Speed, Read/Stop) -->
+    <div class="absolute top-2 sm:top-4 right-2 sm:right-4 z-[60] flex gap-1 sm:gap-2 pointer-events-auto items-center">
+        <button id="btn-educator" class="game-btn bg-[#701a75] hover:bg-[#86198f] text-white rounded-full w-8 h-8 sm:w-12 sm:h-12 flex items-center justify-center text-sm sm:text-xl border-2 border-white shadow-md" title="Educator Notes, CLT Citations & Voice Settings" aria-label="Educator Notes">🎓</button>
+        <button id="btn-music" class="game-btn bg-teal-700 hover:bg-teal-600 text-white rounded-full w-8 h-8 sm:w-12 sm:h-12 flex items-center justify-center text-sm sm:text-xl border-2 border-white shadow-md opacity-80" title="Background Music: Off (Tap to toggle)" aria-label="Toggle Background Music">🎵</button>
+        <button id="btn-sfx" class="game-btn bg-emerald-800 hover:bg-emerald-700 text-white rounded-full w-8 h-8 sm:w-12 sm:h-12 flex items-center justify-center text-sm sm:text-xl border-2 border-white shadow-md" title="Sound Effects: On (Tap to toggle)" aria-label="Toggle Sound Effects">🔔</button>
+        <button id="btn-speed" class="game-btn bg-slate-700 hover:bg-slate-600 text-white rounded-full w-8 h-8 sm:w-auto sm:px-3.5 sm:h-12 flex items-center justify-center gap-1 text-sm sm:text-base font-bold border-2 border-white shadow-md" title="Voice Speed: Normal 1.04x (Tap to change)" aria-label="Toggle Voice Speed">
+            <span id="speed-icon">🐇</span>
+            <span id="speed-label" class="hidden sm:inline text-xs tracking-wide uppercase">Normal</span>
+        </button>
+        <button id="btn-speech" class="game-btn bg-[#0f766e] hover:bg-teal-600 text-white rounded-full w-8 h-8 sm:w-12 sm:h-12 flex items-center justify-center text-sm sm:text-xl border-2 border-white shadow-md" title="Read Aloud / Stop Speech" aria-label="Read Aloud or Stop Speech">🔊</button>
+    </div>
+
+    <!-- MAIN HUB SCREEN -->
+    <div id="screen-hub" class="screen-container slide-in-right absolute inset-0 flex flex-col items-center pt-14 sm:pt-20 pb-4 z-20 pointer-events-none">
+        <div class="bg-white/95 p-4 sm:p-6 rounded-2xl shadow-xl border-2 sm:border-4 border-emerald-200/90 mb-3 sm:mb-5 text-center max-w-3xl mx-3 sm:mx-4 z-10 shrink-0 mt-1 sm:mt-0 relative overflow-hidden pointer-events-auto w-[calc(100%-1.5rem)]">
+            <div class="absolute top-0 left-0 w-full h-2 bg-gradient-to-r from-emerald-700 via-teal-600 to-fuchsia-900"></div>
+            <div class="flex flex-wrap items-center justify-center gap-2 mb-1.5 pt-1">
+                <div id="hub-badge" class="inline-flex items-center gap-1.5 bg-emerald-50 text-emerald-950 text-[11px] sm:text-xs font-extrabold uppercase tracking-wider px-3 py-1 rounded-full border border-emerald-300/90">
+                    <span id="hub-kereru-mini" class="inline-flex items-center justify-center w-6 h-6 shrink-0" aria-hidden="true"></span>
+                    <span>Ages 15–18 • NZC L6–8 • Core 50 Music &amp; Acoustics</span>
+                </div>
+            </div>
+            <h1 class="text-2xl sm:text-4xl text-transparent bg-clip-text bg-gradient-to-r from-emerald-800 via-teal-700 to-fuchsia-900 pt-1.5 pb-0.5 mb-1.5 serif-heading">Kererū's Advanced Music Journey</h1>
+            <p class="text-slate-700 text-xs sm:text-base font-medium mb-3 max-w-2xl mx-auto leading-relaxed" id="hub-instruction">Kia ora! Join Kererū to analyse acoustic physics, taonga pūoro organology, kapa haka harmony, studio signal chains, and cultural tikanga across Aotearoa.</p>
+            <div class="flex flex-wrap items-center justify-center gap-2">
+                <button id="btn-qa-unlock" class="game-btn bg-slate-50 hover:bg-emerald-50 text-emerald-950 text-xs sm:text-sm font-bold px-3.5 py-1.5 rounded-full border-2 border-emerald-300/90" title="Unlock all 10 modules for educator preview or QA testing">🔓 QA Unlock All</button>
+            </div>
+        </div>
+        <div id="map-nodes" class="grid grid-cols-1 sm:grid-cols-2 gap-3 sm:gap-4 relative z-10 w-full max-w-5xl px-3 sm:px-4 overflow-y-auto scroll-area flex-1 min-h-0 pb-36 sm:pb-16 pointer-events-auto"></div>
+    </div>
+
+    <!-- LEVEL PLAY SCREEN (QA Phase 6: Strict pt-24 sm:pt-24 header clearance for 320px smartphones) -->
+    <div id="screen-level" class="screen-container slide-out-right absolute inset-0 flex flex-col z-10 pt-24 sm:pt-24 pointer-events-none">
+
+        <!-- Top-Left Back + Milestone Tracker (Capped at max-w-[40%] on 320px mobile for 5-control right bar clearance) -->
+        <div class="absolute top-2 sm:top-4 left-2 sm:left-4 z-50 flex flex-col sm:flex-row items-start sm:items-center gap-1 sm:gap-2.5 pointer-events-auto max-w-[40%] sm:max-w-[50%]">
+            <button id="btn-back" class="game-btn bg-[#065f46] hover:bg-emerald-700 text-white rounded-full px-3 py-1.5 sm:px-5 sm:py-2 font-bold text-xs sm:text-base border-2 border-white whitespace-nowrap shadow-md">⬅️ <span class="hidden sm:inline">Module </span>Map</button>
+            <div id="level-progress" class="bg-white/95 rounded-full px-2 sm:px-3.5 py-1 sm:py-1.5 flex items-center gap-0.5 sm:gap-1.5 shadow-md border-2 border-emerald-200 min-h-[26px] sm:min-h-[40px] flex-wrap"></div>
+        </div>
+
+        <!-- Scrollable Play Area -->
+        <div class="relative flex-1 min-h-0 flex flex-col items-center justify-start px-3.5 sm:px-8 pt-1 sm:pt-3 pb-4 overflow-y-auto scroll-area z-10 w-full pointer-events-auto" id="level-playarea">
+            <div class="flex flex-col items-center justify-center w-full relative shrink-0 max-w-4xl mx-auto">
+                <div id="instruction-box" class="case-brief-card bg-white/95 p-4 sm:p-7 rounded-2xl shadow-lg border-2 sm:border-4 border-teal-700/80 text-left sm:text-center w-full mb-5 sm:mb-6 transition-all duration-300 z-20 cursor-pointer" title="Tap to hear case brief">
+                    <div class="flex flex-wrap items-center justify-start sm:justify-center gap-1.5 mb-2">
+                        <span id="solo-badge" class="inline-block text-[10px] sm:text-xs font-extrabold uppercase tracking-wider px-2.5 py-0.5 rounded-full bg-fuchsia-950/10 text-[#701a75] border border-fuchsia-900/25"></span>
+                        <span id="concept-badge" class="inline-block text-[10px] sm:text-xs font-extrabold uppercase tracking-wider px-2.5 py-0.5 rounded-full bg-emerald-50 text-emerald-950 border border-emerald-300/80"></span>
+                    </div>
+                    <p id="level-instruction" class="text-base sm:text-xl md:text-2xl text-slate-800 leading-snug serif-heading"></p>
+                </div>
+
+                <div class="flex items-center justify-center gap-4 sm:gap-6 mb-3.5 sm:mb-4 z-10">
+                    <div id="level-character" class="transform scale-95 sm:scale-100 origin-bottom filter drop-shadow-lg"></div>
+                    <div id="level-visual" class="bg-white/95 p-3.5 sm:p-5 rounded-full shadow-md border-2 sm:border-4 border-teal-200 text-slate-800 text-center flex items-center justify-center min-w-[78px] min-h-[78px] sm:min-w-[104px] sm:min-h-[104px] transition-transform duration-200 animate-pulse-glow"></div>
+                </div>
+
+                <!-- Germane Load Dual-Coded Feedback Banner (Analytical Hint on Wrong / Principle Synthesis on Right) -->
+                <div id="field-clue-banner" class="hidden w-full max-w-3xl mb-4 px-4 sm:px-6 py-3 sm:py-4 rounded-2xl border-2 shadow-sm text-left transition-all duration-300">
+                    <div id="field-clue-label" class="text-xs sm:text-sm font-extrabold uppercase tracking-wider mb-1"></div>
+                    <p id="field-clue-text" class="text-sm sm:text-base font-medium leading-relaxed"></p>
+                </div>
+            </div>
+
+            <!-- Answer Options Container -->
+            <div id="level-options" class="flex flex-col w-full max-w-3xl gap-2.5 sm:gap-3.5 shrink-0 px-0.5 sm:px-2"></div>
+
+            <!-- Explicit 45svh Gold Master bottom spacer + subtle swipe cue -->
+            <div class="w-full h-[45svh] shrink-0 pointer-events-none flex items-start justify-center pt-5" id="mobile-scroll-spacer">
+                <span class="text-xs sm:text-sm font-semibold text-emerald-900/75 bg-white/80 px-3.5 py-1.5 rounded-full border border-emerald-200">↕️ Swipe vertically to inspect all three analyses</span>
+            </div>
+        </div>
+
+        <div id="loading-overlay" class="absolute inset-0 bg-slate-900/75 backdrop-blur-md z-[55] hidden flex-col items-center justify-center transition-opacity duration-300 opacity-0 pointer-events-auto">
+            <div class="text-5xl mb-4">🌿</div>
+            <h3 class="text-xl sm:text-3xl text-emerald-50 bg-[#065f46] px-7 sm:px-9 py-3.5 rounded-full shadow-2xl border-2 border-emerald-300 serif-heading">Loading Next Case Brief...</h3>
+        </div>
+    </div>
+
+    <!-- LEVEL SUCCESS MODAL -->
+    <div id="modal-success" class="absolute inset-0 bg-slate-900/65 flex items-center justify-center z-[70] hidden backdrop-blur-md pointer-events-auto">
+        <div class="bg-white p-6 sm:p-9 rounded-2xl shadow-2xl border-2 sm:border-4 border-emerald-600 text-center max-w-md mx-4 transform transition-transform scale-90 relative overflow-hidden" id="success-box">
+            <div class="absolute top-0 left-0 w-full h-2 bg-gradient-to-r from-emerald-700 via-teal-600 to-fuchsia-900"></div>
+            <div class="text-5xl mb-3 pt-1">🌿🎼</div>
+            <h2 class="text-2xl sm:text-3xl text-emerald-900 pt-1.5 pb-0.5 mb-2.5 serif-heading" id="success-title">Ka pai! Module Complete</h2>
+            <p class="text-sm sm:text-base font-medium text-slate-700 mb-6 leading-relaxed" id="success-msg">You successfully evaluated all five acoustic and musical case briefs in this module.</p>
+            <button id="btn-next" class="game-btn bg-[#065f46] hover:bg-emerald-700 text-white font-bold text-lg sm:text-xl py-3 sm:py-3.5 px-7 rounded-full border-2 border-white w-full shadow-md">Return to Module Map</button>
+        </div>
+    </div>
+
+    <!-- FINALE MODAL (Flagship Kererū Celebration) -->
+    <div id="modal-finale" class="absolute inset-0 bg-slate-900/80 flex items-center justify-center z-[70] hidden backdrop-blur-md pointer-events-auto">
+        <div class="bg-white p-6 sm:p-9 rounded-2xl shadow-2xl border-2 sm:border-4 border-[#701a75] text-center max-w-lg mx-4 transform transition-transform scale-90 relative overflow-hidden" id="finale-box">
+            <div class="absolute top-0 left-0 w-full h-2 bg-gradient-to-r from-emerald-700 via-teal-600 to-fuchsia-900"></div>
+            <div class="absolute inset-0 canopy-grid opacity-35 pointer-events-none"></div>
+            <div id="finale-kereru" class="flex justify-center mb-3 pt-1 relative z-10 animate-float"></div>
+            <h2 class="text-2xl sm:text-4xl text-transparent bg-clip-text bg-gradient-to-r from-emerald-800 via-teal-700 to-fuchsia-900 pt-1.5 pb-0.5 mb-2.5 relative z-10 serif-heading">Tino Pai Rawa Atu!</h2>
+            <p class="text-sm sm:text-base font-medium text-slate-700 mb-6 leading-relaxed relative z-10">You completed Kererū's Advanced Music Journey across all 50 senior secondary concepts—uniting acoustic physics, taonga pūoro, ensemble analysis, studio engineering, and cultural tikanga.</p>
+            <button id="btn-restart" class="game-btn bg-[#0f766e] hover:bg-teal-600 text-white font-bold text-lg sm:text-xl py-3 sm:py-3.5 px-7 rounded-full border-2 border-white w-full shadow-lg relative z-10">Reset &amp; Replay Journey</button>
+        </div>
+    </div>
+
+    <!-- EDUCATOR NOTES, VOICE SETTINGS & CLT CITATIONS MODAL -->
+    <div id="modal-educator" class="absolute inset-0 bg-slate-900/65 flex items-center justify-center z-[80] hidden backdrop-blur-md pointer-events-auto">
+        <div class="bg-white p-5 sm:p-8 rounded-2xl shadow-2xl border-2 sm:border-4 border-emerald-700 max-w-3xl mx-4 transform transition-transform scale-90 max-h-[90vh] overflow-y-auto scroll-area relative" id="educator-box">
+            <div class="absolute top-0 left-0 w-full h-2 bg-gradient-to-r from-emerald-700 via-teal-600 to-fuchsia-900"></div>
+            <h2 class="text-xl sm:text-3xl text-emerald-950 pt-2 pb-0.5 mb-4 text-center serif-heading">Educator Notes: CLT, Expertise Reversal, SOLO &amp; Audio</h2>
+
+            <!-- Single-Voice Pure English Equivalent Audio Controls + Redundancy Effect Auto-Read Toggle -->
+            <div class="bg-emerald-50/80 border-2 border-emerald-200 rounded-2xl p-4 sm:p-5 mb-5">
+                <div class="flex flex-wrap items-center justify-between gap-2 mb-2">
+                    <h3 class="text-base sm:text-lg text-emerald-950 serif-heading">Pure English Equivalent Single-Voice Audio</h3>
+                    <span id="active-voice-badge" class="text-xs font-bold bg-white text-emerald-950 px-2.5 py-1 rounded-full border border-emerald-300">Active: Detecting voice...</span>
+                </div>
+                <p class="text-xs sm:text-sm text-slate-700 mb-3 leading-relaxed">
+                    Authentic, macron-verified Te Reo Māori kupu remain prominently displayed on screen across all 50 case briefs to support cultural literacy. Spoken audio translates every Te Reo Māori term—including <strong>Kererū</strong> (<em>New Zealand wood pigeon</em>)—into smooth English equivalents within one continuous voice, eliminating browser mispronunciations and cross-voice stalls.
+                </p>
+                <div class="flex flex-col sm:flex-row gap-2.5 items-stretch sm:items-center mb-3">
+                    <select id="voice-select" class="flex-1 bg-white border-2 border-emerald-300 rounded-xl px-3 py-2 text-xs sm:text-sm font-semibold text-slate-800 focus:outline-none focus:border-emerald-700" aria-label="Select English Read-Aloud Voice">
+                        <option value="">Auto-Select Best NZ / AU / GB / US Voice</option>
+                    </select>
+                    <button id="btn-test-voice" type="button" class="game-btn bg-[#0f766e] hover:bg-teal-600 text-white font-bold text-xs sm:text-sm px-4 py-2 rounded-xl border-2 border-white whitespace-nowrap shadow">🔊 Test Read-Aloud</button>
+                </div>
+                <label class="flex items-start gap-2.5 bg-white/90 border border-emerald-200 rounded-xl p-3 cursor-pointer">
+                    <input id="toggle-autoread" type="checkbox" checked class="mt-0.5 h-4 w-4 accent-[#065f46] rounded cursor-pointer">
+                    <span class="text-xs sm:text-sm text-slate-700 leading-snug">
+                        <strong class="text-emerald-950">Auto-Read Case Briefs on Load</strong> (Default: On). Fluent senior readers experiencing Kalyuga's Redundancy Effect can uncheck this while retaining 1-tap 🔊 option buttons and prompt replay.
+                    </span>
+                </label>
+            </div>
+
+            <div class="text-slate-800 space-y-3.5 mb-6 text-xs sm:text-sm leading-relaxed">
+                <p>
+                    <strong>Kererū's Advanced Music Journey</strong> scales <strong>50 Core Music &amp; Acoustics Concepts</strong> across 10 progressive modules for senior secondary learners aged <strong>15–18 (NZ Curriculum Levels 6–8 / Years 11–13)</strong>, aligned with NCEA Levels 1–3 and Aotearoa New Zealand's staged transition toward the Year 11 Foundational Award (2028), NZCE (2029), and NZACE (2030).
+                </p>
+                <ul class="list-disc pl-5 space-y-2">
+                    <li><strong>Expertise Reversal &amp; Guidance Fading:</strong> Rather than relying on elementary recall or obvious distractors (which create extraneous load for experienced learners), every prompt presents a multi-variable case brief with competing constraints and partially-true academic distractors.</li>
+                    <li><strong>SOLO Taxonomy Progression:</strong> Modules scaffold from <em>Multistructural / Achieved</em> (Levels 1–2: Core acoustic and metric models) → <em>Relational / Merit</em> (Levels 3–8: Multi-variable instrument physics, harmony, notation, synthesis, and genre interactions) → <em>Extended Abstract / Excellence</em> (Levels 9–10: Signal-chain trade-offs, live engineering, cultural tikanga, and systems leadership).</li>
+                    <li><strong>Dual-Coded Germane Feedback &amp; Decoupled Audio:</strong> Incorrect selections trigger a targeted <em>Analytical Hint</em> identifying the overlooked variable; correct selections deliver a collegial <em>Principle Synthesis</em>. Ambient music (🎵, 92 BPM, off by default) and SFX chimes (🔔, on by default) toggle independently, alongside senior speech pacing (1.04x Normal / 0.92x Steady / 1.18x Brisk).</li>
+                </ul>
+
+                <div class="bg-slate-50 border border-slate-200 rounded-2xl p-4 space-y-2 text-[11px] sm:text-xs text-slate-700">
+                    <div class="font-extrabold text-[#701a75] uppercase tracking-wider">Peer-Reviewed Academic Framework Citations</div>
+                    <p>Sweller, J., van Merriënboer, J. J. G., &amp; Paas, F. (2019). Cognitive Architecture and Instructional Design: 20 Years Later. <em>Educational Psychology Review</em>, 31(2), 261–292. https://doi.org/10.1007/s10648-019-09465-5</p>
+                    <p>Sweller, J., van Merriënboer, J. J. G., &amp; Paas, F. (1998). Cognitive Architecture and Instructional Design. <em>Educational Psychology Review</em>, 10(3), 251–296. https://doi.org/10.1023/A:1022193728205</p>
+                    <p>Sweller, J. (1988). Cognitive Load During Problem Solving: Effects on Learning. <em>Cognitive Science</em>, 12(2), 257–285. https://doi.org/10.1207/s15516709cog1202_4</p>
+                    <p>Kalyuga, S., Ayres, P., Chandler, P., &amp; Sweller, J. (2003). The Expertise Reversal Effect. <em>Educational Psychologist</em>, 38(1), 23–31. https://doi.org/10.1207/S15326985EP3801_4</p>
+                    <p>Renkl, A., &amp; Atkinson, R. K. (2003). Structuring the Transition From Example Study to Problem Solving in Cognitive Skill Acquisition: A Cognitive Load Perspective. <em>Educational Psychologist</em>, 38(1), 15–22. https://doi.org/10.1207/S15326985EP3801_3</p>
+                    <p>Biggs, J. B., &amp; Collis, K. F. (1982). <em>Evaluating the Quality of Learning: The SOLO Taxonomy (Structure of the Observed Learning Outcome)</em>. Academic Press.</p>
+                </div>
+            </div>
+
+            <button id="btn-close-educator" class="game-btn bg-[#065f46] hover:bg-emerald-700 text-white font-bold text-base sm:text-lg py-3 px-7 rounded-full border-2 border-white w-full text-center shadow-md">Return to Journey</button>
+        </div>
+    </div>
+
+    <script>
+        /* =========================================================================
+         * 1. APPLICATION STATE, TIMERS & SENIOR SECONDARY SPEECH PACING (AGES 15–18)
+         * ========================================================================= */
+        const GameState = {
+            unlockedLevel: 1,
+            qaUnlockAll: false,
+            autoReadEnabled: true,
+            currentLevelObj: null,
+            currentScreen: 'hub',
+            currentQuestionIndex: 0,
+            isTransitioning: false,
+            isSpeaking: false
+        };
+
+        // Tracked transition timers to prevent ghost callbacks during mid-speech navigation
+        let levelTransitionTimer = null;
+        let loadingFadeTimer = null;
+
+        // Crisp Senior Secondary Speech Cadence (Ages 15–18)
+        const SpeechPacing = {
+            modes: [
+                { rate: 1.04, pauseMs: 220, label: 'Normal', icon: '🐇', title: 'Voice Speed: Normal 1.04x (Tap to change)' },
+                { rate: 0.92, pauseMs: 320, label: 'Steady', icon: '🐢', title: 'Voice Speed: Steady 0.92x (Tap to change)' },
+                { rate: 1.18, pauseMs: 170, label: 'Brisk',  icon: '⚡', title: 'Voice Speed: Brisk 1.18x (Tap to change)' }
+            ],
+            currentIndex: 0,
+            get current() { return this.modes[this.currentIndex]; },
+            cycle() {
+                this.currentIndex = (this.currentIndex + 1) % this.modes.length;
+                return this.current;
+            }
+        };
+
+        /**
+         * Unbiased Fisher-Yates shuffle ensuring uniform answer distribution across positions 1, 2, and 3.
+         */
+        function shuffleArray(items) {
+            const arr = [...items];
+            for (let i = arr.length - 1; i > 0; i--) {
+                const j = Math.floor(Math.random() * (i + 1));
+                [arr[i], arr[j]] = [arr[j], arr[i]];
+            }
+            return arr;
+        }
+
+        /* =========================================================================
+         * 2. DECOUPLED TONE.JS AUDIO ENGINE (TRY/CATCH HARDENED FOR MOBILE)
+         * ========================================================================= */
+        const SoundManager = {
+            isMusicPlaying: false,
+            isSfxEnabled: true,
+            initialized: false,
+            bgMusic: null,
+            bgParts: [],
+            uiSynth: null,
+            fxSynth: null,
+            errorSynth: null,
+
+            async ensureAudioReady() {
+                try {
+                    if (typeof Tone === 'undefined') return false;
+                    if (Tone.context && Tone.context.state !== 'running') {
+                        await Tone.start();
+                    }
+                    if (!this.initialized) {
+                        this.init();
+                    }
+                    return Tone.context && Tone.context.state === 'running';
+                } catch (_) {
+                    return false;
+                }
+            },
+
+            init() {
+                if (this.initialized) return;
+                try {
+                    this.uiSynth = new Tone.Synth({
+                        oscillator: { type: 'sine' },
+                        envelope: { attack: 0.008, decay: 0.08, sustain: 0, release: 0.08 }
+                    }).toDestination();
+                    this.uiSynth.volume.value = -15;
+
+                    this.fxSynth = new Tone.PolySynth(Tone.Synth, {
+                        oscillator: { type: 'triangle' },
+                        envelope: { attack: 0.03, decay: 0.25, sustain: 0.16, release: 0.85 }
+                    }).toDestination();
+                    this.fxSynth.volume.value = -12;
+
+                    this.errorSynth = new Tone.MembraneSynth({
+                        pitchDecay: 0.05,
+                        octaves: 2,
+                        oscillator: { type: 'sine' },
+                        envelope: { attack: 0.01, decay: 0.22, sustain: 0, release: 0.16 }
+                    }).toDestination();
+                    this.errorSynth.volume.value = -12;
+
+                    this.bgMusic = new Tone.Synth({
+                        oscillator: { type: 'triangle' },
+                        envelope: { attack: 0.18, decay: 0.34, sustain: 0.2, release: 1.35 }
+                    }).toDestination();
+                    this.bgMusic.volume.value = -26;
+
+                    // Calm 92 BPM ambient pentatonic loop
+                    const melodies = [
+                        [
+                            { time: '0:0:0', note: 'D4', dur: '4n' },
+                            { time: '0:1:0', note: 'F#4', dur: '4n' },
+                            { time: '0:2:0', note: 'A4', dur: '4n' },
+                            { time: '0:3:0', note: 'B4', dur: '4n' }
+                        ],
+                        [
+                            { time: '0:0:0', note: 'G4', dur: '4n' },
+                            { time: '0:1:0', note: 'B4', dur: '4n' },
+                            { time: '0:2:0', note: 'A4', dur: '2n' }
+                        ]
+                    ];
+
+                    this.bgParts = melodies.map(mel => {
+                        const part = new Tone.Part((time, value) => {
+                            try {
+                                this.bgMusic.triggerAttackRelease(value.note, value.dur, time);
+                            } catch (_) {}
+                        }, mel);
+                        part.loop = true;
+                        part.loopEnd = '1m';
+                        return part;
+                    });
+
+                    Tone.Transport.loop = true;
+                    Tone.Transport.loopEnd = '8m';
+                    this.bgParts[0].start('0m').stop('4m');
+                    this.bgParts[1].start('4m').stop('8m');
+                    Tone.Transport.bpm.value = 92;
+                    this.initialized = true;
+                } catch (_) {
+                    this.initialized = false;
+                }
+            },
+
+            async playClick() {
+                if (!this.isSfxEnabled) return;
+                try {
+                    const ready = await this.ensureAudioReady();
+                    if (ready && this.uiSynth) this.uiSynth.triggerAttackRelease('A5', '32n');
+                } catch (_) {}
+            },
+
+            async playSuccess() {
+                if (!this.isSfxEnabled) return;
+                try {
+                    const ready = await this.ensureAudioReady();
+                    if (ready && this.fxSynth) {
+                        const now = Tone.now();
+                        this.fxSynth.triggerAttackRelease(['D4', 'F#4', 'A4', 'D5'], '8n', now);
+                    }
+                } catch (_) {}
+            },
+
+            async playError() {
+                if (!this.isSfxEnabled) return;
+                try {
+                    const ready = await this.ensureAudioReady();
+                    if (ready && this.errorSynth) this.errorSynth.triggerAttackRelease('C2', '8n');
+                } catch (_) {}
+            },
+
+            async toggleMusic() {
+                const btn = document.getElementById('btn-music');
+                try {
+                    const ready = await this.ensureAudioReady();
+                    if (!ready) return;
+                    if (this.isMusicPlaying) {
+                        Tone.Transport.pause();
+                        this.isMusicPlaying = false;
+                        btn.classList.add('opacity-80');
+                        btn.classList.replace('bg-teal-900', 'bg-teal-700');
+                        btn.title = 'Background Music: Off (Tap to toggle)';
+                    } else {
+                        Tone.Transport.start();
+                        this.isMusicPlaying = true;
+                        btn.classList.remove('opacity-80');
+                        btn.classList.replace('bg-teal-700', 'bg-teal-900');
+                        btn.title = 'Background Music: On (Tap to toggle)';
+                    }
+                } catch (_) {}
+            },
+
+            toggleSfx() {
+                const btn = document.getElementById('btn-sfx');
+                this.isSfxEnabled = !this.isSfxEnabled;
+                if (this.isSfxEnabled) {
+                    btn.innerText = '🔔';
+                    btn.classList.remove('opacity-75');
+                    btn.classList.replace('bg-slate-500', 'bg-emerald-800');
+                    btn.title = 'Sound Effects: On (Tap to toggle)';
+                    this.playClick();
+                } else {
+                    btn.innerText = '🔕';
+                    btn.classList.add('opacity-75');
+                    btn.classList.replace('bg-emerald-800', 'bg-slate-500');
+                    btn.title = 'Sound Effects: Off (Tap to toggle)';
+                }
+            }
+        };
+
+        /* =========================================================================
+         * 3. PURE ENGLISH EQUIVALENT SINGLE-VOICE AUDIO ENGINE (ZERO EXCEPTIONS)
+         * ========================================================================= */
+        let currentVoice = null;
+        let manualVoiceOverride = false;
+        let userSelectedVoiceURI = '';
+
+        /**
+         * Gold Master voice ranking: en-NZ (+100) → en-AU (+80) → en-GB (+65) → en-IE/en-ZA (+50) → en-US (+30),
+         * +35 preferred natural female names, +20 female/natural/neural/online labels, -35 explicit male voices.
+         */
+        function scoreVoiceForAotearoa(v) {
+            const lang = (v.lang || '').replace('_', '-').toLowerCase();
+            const name = (v.name || '').toLowerCase();
+            if (!lang.startsWith('en')) return -1;
+
+            let score = 0;
+            if (lang.startsWith('en-nz')) score += 100;
+            else if (lang.startsWith('en-au')) score += 80;
+            else if (lang.startsWith('en-gb')) score += 65;
+            else if (lang.startsWith('en-ie') || lang.startsWith('en-za')) score += 50;
+            else if (lang.startsWith('en-us')) score += 30;
+            else score += 15;
+
+            const preferredFemale = ['molly', 'aria', 'natasha', 'sonia', 'libby', 'karen', 'catherine', 'hazel', 'samantha', 'tessa', 'fiona', 'victoria', 'moira'];
+            if (preferredFemale.some(pf => name.includes(pf))) score += 35;
+
+            if (name.includes('female') || name.includes('natural') || name.includes('neural') || name.includes('online')) score += 20;
+            if (/\bmale\b/.test(name) && !name.includes('female')) score -= 35;
+
+            return score;
+        }
+
+        function updateActiveVoiceBadge() {
+            const badge = document.getElementById('active-voice-badge');
+            if (!badge) return;
+            if (currentVoice) {
+                badge.textContent = `Active: ${currentVoice.name} (${currentVoice.lang})`;
+            } else {
+                badge.textContent = 'Active: System Default English';
+            }
+        }
+
+        function populateVoiceSelector(englishVoices) {
+            const selector = document.getElementById('voice-select');
+            if (!selector) return;
+            const previousVal = manualVoiceOverride ? userSelectedVoiceURI : '';
+            selector.innerHTML = '<option value="">Auto-Select Best NZ / AU / GB / US Voice</option>';
+            englishVoices.forEach(v => {
+                const opt = document.createElement('option');
+                opt.value = v.voiceURI;
+                opt.textContent = `${v.name} (${v.lang})`;
+                if (v.voiceURI === previousVal) opt.selected = true;
+                selector.appendChild(opt);
+            });
+        }
+
+        function loadVoices() {
+            try {
+                if (!('speechSynthesis' in window)) return;
+                const voices = window.speechSynthesis.getVoices() || [];
+                if (!voices.length) {
+                    updateActiveVoiceBadge();
+                    return;
+                }
+
+                const englishVoices = voices
+                    .filter(v => (v.lang || '').toLowerCase().startsWith('en'))
+                    .sort((a, b) => scoreVoiceForAotearoa(b) - scoreVoiceForAotearoa(a));
+
+                populateVoiceSelector(englishVoices);
+
+                if (manualVoiceOverride && userSelectedVoiceURI) {
+                    const chosen = englishVoices.find(v => v.voiceURI === userSelectedVoiceURI);
+                    if (chosen) {
+                        currentVoice = chosen;
+                        updateActiveVoiceBadge();
+                        return;
+                    }
+                }
+                currentVoice = englishVoices[0] || voices[0] || null;
+                updateActiveVoiceBadge();
+            } catch (_) {
+                updateActiveVoiceBadge();
+            }
+        }
+
+        try {
+            if ('speechSynthesis' in window) {
+                window.speechSynthesis.onvoiceschanged = loadVoices;
+                loadVoices();
+            }
+        } catch (_) {}
+
+        /**
+         * Pure English Equivalent Spoken Map (Zero Exceptions):
+         * Sorted longest-key-first so multi-word phrases and possessives map cleanly without collisions.
+         */
+        const englishSpokenMap = {
+            'digital audio workstation (DAW)': 'digital audio workstation',
+            'fundamental frequency (f0)': 'fundamental frequency',
+            'reverberation time (RT60)': 'reverberation time',
+            'sound pressure level (SPL)': 'sound pressure level',
+            'beats per minute (BPM)': 'beats per minute',
+            'solo karanga or opening musical call': 'solo ceremonial call',
+            'pūtātara (conch shell trumpet)': 'conch shell trumpet',
+            'traditional taonga pūoro': 'traditional treasured musical instruments',
+            'carved wooden pūrerehua': 'carved wooden bullroarer',
+            'taonga pūoro organology': 'treasured instrument organology',
+            'pūtātara shell trumpet': 'conch shell trumpet',
+            'lullabies like "Hine e Hine"': 'traditional New Zealand lullabies',
+            'Aotearoa New Zealand': 'New Zealand',
+            'carved kōauau flute': 'carved wooden flute',
+            'Join Kererū': 'Join the New Zealand wood pigeon',
+            "Kererū's": "the New Zealand wood pigeon's",
+            "Kākāpō's": "the New Zealand night parrot's",
+            'Tino Pai Rawa Atu': 'Outstanding work',
+            'Tino pai rawa atu': 'Outstanding work',
+            'local iwi melody': 'local tribal melody',
+            'kapa haka rōpū': 'traditional performing arts group',
+            'waiata-ā-ringa': 'action song',
+            'ancestral waiata': 'ancestral songs',
+            'formal pōwhiri': 'formal welcome ceremony',
+            'carved kōauau': 'carved wooden flute',
+            'kōauau flute': 'carved wooden flute',
+            'cultural tikanga': 'cultural protocols and customs',
+            'cultural mana': 'cultural authority and respect',
+            'mana whenua': 'local indigenous custodians',
+            'Te Reo Māori': 'the indigenous New Zealand language',
+            'taonga pūoro': 'treasured musical instruments',
+            'Whenua Hou': 'Codfish Island',
+            'Hine e Hine': 'the traditional New Zealand lullaby',
+            'kapa haka': 'traditional performing arts',
+            'tī rākau': 'wooden rhythm sticks',
+            'Tino pai': 'Excellent work',
+            'Kia ora': 'Hello',
+            'Ka pai': 'Well done',
+            'kaitiakitanga': 'acoustic stewardship',
+            'manaakitanga': 'warm hospitality',
+            'Aotearoa': 'New Zealand',
+            'Pīwakawaka': 'fantail',
+            'Kākāpō': 'New Zealand night parrot',
+            'Kererū': 'New Zealand wood pigeon',
+            'kaitātaki': 'lead caller',
+            'whakapapa': 'ancestral lineage',
+            'pūrerehua': 'wooden bullroarer',
+            'pūtātara': 'conch shell trumpet',
+            'kaitiaki': 'steward',
+            'Pounamu': 'greenstone',
+            'pounamu': 'greenstone',
+            'pūrākau': 'traditional narratives',
+            'pōwhiri': 'formal welcome ceremony',
+            'tikanga': 'protocols and customs',
+            'karanga': 'ceremonial call',
+            'kōauau': 'carved wooden flute',
+            'pūkaea': 'long wooden trumpet',
+            'whānau': 'extended family',
+            'waiata': 'song',
+            'Takahē': 'takahe bird',
+            'Kekeno': 'New Zealand fur seal',
+            'Māori': 'indigenous New Zealand',
+            'marae': 'meeting grounds',
+            'nguru': 'curved nose flute',
+            'wairua': 'spirit',
+            'rōpū': 'performing group',
+            'Whio': 'blue duck',
+            'Ruru': 'morepork owl',
+            'pahu': 'resonant wooden gong',
+            'haka': 'posture dance',
+            'rimu': 'native timber',
+            'Tūī': 'tui bird',
+            'Kea': 'alpine parrot',
+            'poi': 'tethered rhythm balls',
+            'iwi': 'indigenous tribe',
+            'mana': 'prestige and respect'
+        };
+
+        const sortedSpokenEntries = Object.entries(englishSpokenMap)
+            .sort((a, b) => b[0].length - a[0].length);
+
+        function sanitizeForSpeech(text) {
+            if (!text) return '';
+            let safeText = text;
+
+            // 1. Normalize curly quotes & apostrophes
+            safeText = safeText
+                .replace(/[\u2018\u2019]/g, "'")
+                .replace(/[\u201C\u201D]/g, '"');
+
+            // 2. Longest-key-first Pure English Equivalent substitutions (zero Te Reo Māori exceptions)
+            for (const [kupu, english] of sortedSpokenEntries) {
+                const escaped = kupu.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+                safeText = safeText.replace(
+                    new RegExp(`(^|[^a-zA-ZāēīōūĀĒĪŌŪ])(${escaped})(?='s\\b|[^a-zA-ZāēīōūĀĒĪŌŪ]|$)`, 'gi'),
+                    `$1${english}`
+                );
+            }
+
+            // 3. Acoustic physics formulas, musical accidentals, notation, units & numeric ranges
+            safeText = safeText
+                .replace(/f\s*=\s*\(1\s*\/\s*2L\)\s*√\(T\s*\/\s*μ\)/g, 'frequency equals one over two L times the square root of tension over linear mass density')
+                .replace(/f_beat\s*=\s*\|f1\s*-\s*f2\|/g, 'beat frequency equals f 1 minus f 2')
+                .replace(/\|f1\s*-\s*f2\|/g, 'f 1 minus f 2')
+                .replace(/v\s*=\s*fλ/g, 'wave speed equals frequency times wavelength')
+                .replace(/λ\s*=\s*v\/f/g, 'wavelength equals speed divided by frequency')
+                .replace(/μ/g, 'mu')
+                .replace(/♭/g, ' flat')
+                .replace(/♮/g, ' natural')
+                .replace(/♯/g, ' sharp')
+                .replace(/(\d+)\s*–\s*(\d+)/g, '$1 to $2')
+                .replace(/~(\d)/g, 'approximately $1')
+                .replace(/\+(\d+)\s*dB\b/g, 'plus $1 decibels')
+                .replace(/\bdB\/octave\b/gi, 'decibels per octave')
+                .replace(/\bm\/s\b/g, 'metres per second')
+                .replace(/\bms\b/g, 'milliseconds')
+                .replace(/(\d+)\s*cm\b/g, '$1 centimetre')
+                .replace(/\bEwe\b/g, 'Eh-way')
+                .replace(/\bABA'/g, 'A B A prime')
+                .replace(/\bA'/g, 'A prime')
+                .replace(/"p"\s*\(piano\)/gi, 'piano, meaning soft')
+                .replace(/"f"\s*\(forte\)/gi, 'forte, meaning loud')
+                .replace(/\bRT60\b/g, 'R T 60')
+                .replace(/\bf0\b/g, 'fundamental frequency')
+                .replace(/\bSPL\b/g, 'sound pressure level')
+                .replace(/\bSNR\b/g, 'signal-to-noise ratio')
+                .replace(/\bEQ\b/g, 'equalisation')
+                .replace(/\bHz\b/g, 'hertz')
+                .replace(/\bkHz\b/g, 'kilohertz')
+                .replace(/\bdB\b/g, 'decibels')
+                .replace(/\bBPM\b/g, 'beats per minute')
+                .replace(/\bDAW\b/g, 'digital audio workstation')
+                .replace(/\bABA\b/g, 'A B A')
+                .replace(/\bPA\b/g, 'P A')
+                .replace(/\bNZC\b/g, 'New Zealand Curriculum')
+                .replace(/\bNCEA\b/g, 'N C E A')
+                .replace(/\bNZCE\b/g, 'N Z C E')
+                .replace(/\bNZACE\b/g, 'N Z A C E')
+                .replace(/\bCLT\b/g, 'C L T')
+                .replace(/\bQA\b/g, 'Q A')
+                .replace(/\bf-holes\b/gi, 'F holes')
+                .replace(/\b4\/4\b/g, 'four-four')
+                .replace(/\b3\/4\b/g, 'three-four')
+                .replace(/\b6\/8\b/g, 'six-eight')
+                .replace(/\b5\/4\b/g, 'five-four')
+                .replace(/\b2:3\b/g, 'two against three')
+                .replace(/\b3:4\b/g, 'three against four')
+                .replace(/\bup\/down\b/gi, 'up and down')
+                .replace(/\bleft\/right\b/gi, 'left and right')
+                .replace(/\s*→\s*/g, ', then ')
+                .replace(/\s*[—–;•]\s*/g, ', ')
+                .replace(/"([^"]+)"/g, '$1')
+                .replace(/(^|[\s(])'([^']+)'(?=[\s.,!?;:)]|$)/g, '$1$2');
+
+            // 4. Duplicate-article & phonetic-aware a/an article cleanup
+            safeText = safeText
+                .replace(/\bthe\s+the\b/gi, (m) => (m[0] === 'T' ? 'The' : 'the'))
+                .replace(/\ba\s+(tethered rhythm balls|wooden rhythm sticks|treasured musical instruments|traditional narratives|meeting grounds|protocols and customs)\b/gi, '$1')
+                .replace(/\ban\s+(?!hour|honest|honour|honor)([bcdfghjklmnpqrstvwxyz])/gi, (m, c) => (m[0] === 'A' ? 'A ' : 'a ') + c)
+                .replace(/\ba\s+(?!uni|use|user|ukulele|one\b|once\b|eu)([aeiou])/gi, (m, v) => (m[0] === 'A' ? 'An ' : 'an ') + v);
+
+            return safeText.replace(/\s{2,}/g, ' ').trim();
+        }
+
+        let activeUtterance = null;
+        let speechTimeout = null;
+        let speechFallbackTimer = null;
+        let currentSpeechSession = 0;
+
+        function updateSpeechButtonVisual(isActive) {
+            const btn = document.getElementById('btn-speech');
+            if (!btn) return;
+            if (isActive) {
+                btn.innerText = '⏹️';
+                btn.title = 'Stop Speech';
+                btn.setAttribute('aria-label', 'Stop Speech');
+            } else {
+                btn.innerText = '🔊';
+                btn.title = 'Read Aloud';
+                btn.setAttribute('aria-label', 'Read Aloud');
+            }
+        }
+
+        function stopSpeech() {
+            currentSpeechSession++;
+            GameState.isSpeaking = false;
+            updateSpeechButtonVisual(false);
+            if (speechTimeout) { clearTimeout(speechTimeout); speechTimeout = null; }
+            if (speechFallbackTimer) { clearTimeout(speechFallbackTimer); speechFallbackTimer = null; }
+            try {
+                if ('speechSynthesis' in window) window.speechSynthesis.cancel();
+            } catch (_) {}
+            document.querySelectorAll('.tts-active').forEach(el => el.classList.remove('tts-active'));
+            activeUtterance = null;
+        }
+
+        /**
+         * Continuous single-voice TTS with multi-sentence chunking, targeted element highlighting,
+         * and rate-calibrated safety fallback timer.
+         */
+        function speak(text, onEndCallback = null, highlightTarget = 'instruction-box') {
+            if (!('speechSynthesis' in window)) {
+                if (typeof onEndCallback === 'function') setTimeout(onEndCallback, 1200);
+                return;
+            }
+
+            stopSpeech();
+            const sessionId = currentSpeechSession;
+            GameState.isSpeaking = true;
+            updateSpeechButtonVisual(true);
+
+            speechTimeout = setTimeout(() => {
+                if (sessionId !== currentSpeechSession) return;
+                if (!currentVoice) loadVoices();
+                try {
+                    if (window.speechSynthesis.paused) window.speechSynthesis.resume();
+                } catch (_) {}
+
+                const cleanText = sanitizeForSpeech(text);
+                const rawChunks = cleanText.match(/[^.!?]+[.!?]+|[^.!?]+$/g) || [cleanText];
+                const chunks = rawChunks.map(c => c.trim()).filter(Boolean);
+                const pacing = SpeechPacing.current;
+                let callbackFired = false;
+
+                const highlightEl = (highlightTarget instanceof HTMLElement)
+                    ? highlightTarget
+                    : (typeof highlightTarget === 'string' ? document.getElementById(highlightTarget) : null);
+
+                const finishAll = () => {
+                    if (sessionId !== currentSpeechSession) return;
+                    GameState.isSpeaking = false;
+                    updateSpeechButtonVisual(false);
+                    if (speechFallbackTimer) { clearTimeout(speechFallbackTimer); speechFallbackTimer = null; }
+                    document.querySelectorAll('.tts-active').forEach(el => el.classList.remove('tts-active'));
+                    activeUtterance = null;
+                    if (!callbackFired && typeof onEndCallback === 'function') {
+                        callbackFired = true;
+                        onEndCallback();
+                    }
+                };
+
+                if (typeof onEndCallback === 'function') {
+                    const wordCount = cleanText.split(/\s+/).length;
+                    const msPerWord = Math.round(470 / pacing.rate);
+                    const totalPauseMs = Math.max(0, chunks.length - 1) * pacing.pauseMs;
+                    const estimatedDurationMs = Math.max(2400, wordCount * msPerWord + totalPauseMs + 1000);
+                    speechFallbackTimer = setTimeout(finishAll, estimatedDurationMs);
+                }
+
+                let chunkIndex = 0;
+                const speakNextChunk = () => {
+                    if (sessionId !== currentSpeechSession) return;
+                    if (chunkIndex >= chunks.length) { finishAll(); return; }
+
+                    const utterance = new SpeechSynthesisUtterance(chunks[chunkIndex]);
+                    activeUtterance = utterance;
+                    if (currentVoice) utterance.voice = currentVoice;
+                    utterance.rate = pacing.rate;
+                    utterance.pitch = 1.01;
+
+                    if (highlightEl && GameState.currentScreen === 'level' && chunkIndex === 0) {
+                        highlightEl.classList.add('tts-active');
+                        utterance.onstart = () => {
+                            if (sessionId === currentSpeechSession) highlightEl.classList.add('tts-active');
+                        };
+                    }
+
+                    utterance.onend = () => {
+                        if (sessionId !== currentSpeechSession) return;
+                        chunkIndex++;
+                        if (chunkIndex < chunks.length) {
+                            speechTimeout = setTimeout(speakNextChunk, pacing.pauseMs);
+                        } else {
+                            finishAll();
+                        }
+                    };
+
+                    utterance.onerror = () => {
+                        if (sessionId !== currentSpeechSession) return;
+                        finishAll();
+                    };
+
+                    try {
+                        window.speechSynthesis.speak(utterance);
+                    } catch (_) {
+                        finishAll();
+                    }
+                };
+
+                speakNextChunk();
+            }, 45);
+        }
+
+        /* =========================================================================
+         * 4. CORE 50 SENIOR SECONDARY CURRICULUM (10 MODULES • AGES 15–18 / SOLO)
+         * ========================================================================= */
+        const levelsData = [
+            {
+                id: 1,
+                stage: 'Foundation / Seed • SOLO Multistructural (Achieved)',
+                soloShort: 'SOLO Multistructural',
+                title: '1. Seed: Acoustics, Waves & Resonance',
+                icon: '〰️',
+                subject: 'Mechanical Coupling, Frequency, SPL, Formants & Resonance (Concepts 1–5)',
+                characterId: 'svg-kereru',
+                questions: [
+                    {
+                        conceptId: 1,
+                        conceptTitle: 'Acoustic Impedance & Mechanical Coupling',
+                        instruction: "In a Year 12 physics lab, a 440 Hz tuning fork is barely audible in open air, yet pressing its stem onto a hollow rimu table increases perceived loudness while noticeably shortening sustain. Which physical trade-off explains both effects?",
+                        visualHTML: `<div>〰️</div>`,
+                        options: [
+                            "Mechanical coupling transfers vibrational energy into the table's broad radiating surface, moving far more air per cycle while draining stored energy faster.",
+                            "The denser rimu tabletop accelerates the fork's oscillation frequency above 440 Hz, pushing the tone into the ear's most sensitive loudness band.",
+                            "Contact with solid timber dampens longitudinal air compression so only transverse structural waves reach the listener, extending apparent clarity."
+                        ],
+                        correctAnswer: "Mechanical coupling transfers vibrational energy into the table's broad radiating surface, moving far more air per cycle while draining stored energy faster.",
+                        hint: "Analytical Hint: Apply conservation of energy. If the fork's fixed mechanical energy radiates acoustically at a higher rate through a large board, what must happen to its sustain duration?",
+                        successMsg: "Principle Synthesis: Coupling a small radiator to a larger surface improves acoustic radiation efficiency—increasing amplitude while accelerating energy dissipation, whereas frequency remains governed by the fork's stiffness and mass."
+                    },
+                    {
+                        conceptId: 2,
+                        conceptTitle: 'Frequency, Wavelength & Propagation',
+                        instruction: "During nocturnal acoustic monitoring on Whenua Hou, a Kākāpō boom registers near 130 Hz while a nearby carved kōauau flute rings near 1040 Hz in the same calm air. How do their wavelengths and propagation speeds compare?",
+                        visualHTML: `<div>📊</div>`,
+                        options: [
+                            "Both waves travel at virtually identical speed in uniform air, while the 130 Hz boom carries a wavelength roughly eight times longer than the kōauau tone.",
+                            "The higher-frequency kōauau wave propagates significantly faster through forest air because rapid molecular oscillations shorten transit time.",
+                            "Both signals share the same physical wavelength in air, differing primarily in pressure amplitude because low frequencies require higher SPL to propagate."
+                        ],
+                        correctAnswer: "Both waves travel at virtually identical speed in uniform air, while the 130 Hz boom carries a wavelength roughly eight times longer than the kōauau tone.",
+                        hint: "Analytical Hint: Recall the wave equation v = fλ. In a uniform medium at constant temperature, wave speed stays constant—so how must wavelength respond when frequency drops by a factor of eight?",
+                        successMsg: "Principle Synthesis: Wave speed depends on medium properties (temperature and elasticity), not pitch; thus wavelength is inversely proportional to frequency, explaining why low Kākāpō booms diffract cleanly around dense forest trunks."
+                    },
+                    {
+                        conceptId: 3,
+                        conceptTitle: 'Amplitude, Decibels & Dynamic Headroom',
+                        instruction: "Rehearsing an amplified jazz combo inside a compact studio, the drummer raises peak stick velocity until a decibel meter climbs from 85 dB to 95 dB SPL while tempo and kit tuning stay fixed. What acoustic shift occurred?",
+                        visualHTML: `<div>🔊</div>`,
+                        options: [
+                            "Air-pressure wave amplitude rose substantially—multiplying acoustic intensity tenfold on the logarithmic decibel scale—without altering the fundamental pitch or tempo.",
+                            "Each 10 dB rise represents a simple 10 percent increase in air velocity, leaving hearing fatigue risk unchanged across a one-hour rehearsal.",
+                            "Higher stick velocity compressed the drumhead's wavelength proportionally, raising both intensity and fundamental pitch by an octave."
+                        ],
+                        correctAnswer: "Air-pressure wave amplitude rose substantially—multiplying acoustic intensity tenfold on the logarithmic decibel scale—without altering the fundamental pitch or tempo.",
+                        hint: "Analytical Hint: The decibel scale is logarithmic rather than linear. Check how much acoustic power increases per 10 dB, and keep amplitude separate from pitch frequency.",
+                        successMsg: "Principle Synthesis: Because decibels measure sound intensity logarithmically, +10 dB equals ten times the acoustic power (and roughly double perceived loudness), directly impacting ear safety while leaving steady pitch and tempo intact."
+                    },
+                    {
+                        conceptId: 4,
+                        conceptTitle: 'Source-Filter Vocal Production',
+                        instruction: "An NCEA vocal ensemble prepares a sustained waiata phrase in a resonant hall, yet singers feel throat strain when pushing volume. Applying the source-filter model, which adjustment boosts projection without risking vocal fold injury?",
+                        visualHTML: `<div>🗣️</div>`,
+                        options: [
+                            "Maintain steady subglottal airflow for relaxed vocal fold vibration while shaping the pharynx and oral cavity to reinforce resonant vocal formants.",
+                            "Increase glottal tension to raise vocal fold collision force, relying on tighter neck muscles to amplify upper harmonics directly.",
+                            "Restrict oral cavity opening to trap air pressure inside the trachea, forcing the lungs to generate higher pitch frequencies automatically."
+                        ],
+                        correctAnswer: "Maintain steady subglottal airflow for relaxed vocal fold vibration while shaping the pharynx and oral cavity to reinforce resonant vocal formants.",
+                        hint: "Analytical Hint: Separate the vibration source (vocal folds) from the acoustic filter (vocal tract). Which component can amplify projection efficiently without adding muscular collision stress?",
+                        successMsg: "Principle Synthesis: Efficient vocal projection follows source-filter acoustics: smooth breath powers healthy fold oscillation while tuned vocal-tract formants amplify carrying frequencies, avoiding the fatigue caused by laryngeal squeezing."
+                    },
+                    {
+                        conceptId: 5,
+                        conceptTitle: 'Helmholtz Resonance & Soundboard Projection',
+                        instruction: "An acoustic luthier compares a hollow dreadnought guitar against a solid-body electric guitar played unplugged with identical steel strings and tension. Why does the dreadnought project rich bass while the unplugged solid-body sounds thin?",
+                        visualHTML: `<div>🎸</div>`,
+                        options: [
+                            "The dreadnought's flexible spruce soundboard and enclosed air cavity act as coupled Helmholtz resonators, efficiently radiating low-frequency string vibrations into room air.",
+                            "Solid-body guitars physically prevent strings from oscillating at lower frequencies, forcing the string to vibrate exclusively in high harmonic partials.",
+                            "Steel strings on acoustic guitars vibrate with higher initial tension than identical strings on solid bodies, doubling their fundamental acoustic power."
+                        ],
+                        correctAnswer: "The dreadnought's flexible spruce soundboard and enclosed air cavity act as coupled Helmholtz resonators, efficiently radiating low-frequency string vibrations into room air.",
+                        hint: "Analytical Hint: Notice that string gauge and tension are identical on both instruments. The difference lies in how efficiently string motion couples to surrounding air.",
+                        successMsg: "Principle Synthesis: A vibrating string slices through air poorly on its own; an acoustic soundboard and Helmholtz air cavity act as impedance-matching resonators, whereas a solid body intentionally resists vibration to maximise electric sustain."
+                    }
+                ]
+            },
+            {
+                id: 2,
+                stage: 'Foundation / Seed • SOLO Multistructural (Achieved)',
+                soloShort: 'SOLO Multistructural',
+                title: '2. Seed: Pulse, Metre & Cognitive Practice',
+                icon: '🥁',
+                subject: 'Syncopation, Tempo Scaling, Metric Grouping, Listening & Practice (Concepts 6–10)',
+                characterId: 'svg-tui',
+                questions: [
+                    {
+                        conceptId: 6,
+                        conceptTitle: 'Pulse Anchor vs. Syncopated Rhythm',
+                        instruction: "During an NCEA contemporary arrangement, a kapa haka vocal line layers syncopated off-beat accents across a steady bass and foot-pulse. Why does removing the underlying pulse reference cause listeners to lose the sensation of syncopation?",
+                        visualHTML: `<div>💓</div>`,
+                        options: [
+                            "Syncopation relies on perceptual tension against a stable underlying beat; without an internalised or sounded pulse, off-beat accents collapse into a new on-beat rhythm.",
+                            "Syncopated rhythms mathematically alter the song's BPM on every bar, requiring a bass instrument to reset tempo back to the original mark.",
+                            "Human auditory perception can process rhythmic subdivisions only when every syllable aligns directly with a strong downbeat."
+                        ],
+                        correctAnswer: "Syncopation relies on perceptual tension against a stable underlying beat; without an internalised or sounded pulse, off-beat accents collapse into a new on-beat rhythm.",
+                        hint: "Analytical Hint: Syncopation is relational—it exists only because the brain compares where an accent lands against where the regular beat was expected.",
+                        successMsg: "Principle Synthesis: Beat supplies the metric grid while rhythm supplies patterned durations; syncopation derives its kinetic pull from displacing accents off that shared reference, not from changing tempo."
+                    },
+                    {
+                        conceptId: 7,
+                        conceptTitle: 'Tempo Scaling & Proportional Subdivisions',
+                        instruction: "A chamber score shifts from Adagio at 66 BPM to Allegro at 132 BPM while maintaining identical written quaver and semiquaver subdivisions. Beyond playing faster, what interpretive trap must senior performers guard against?",
+                        visualHTML: `<div>⏱️</div>`,
+                        options: [
+                            "Compressing short subdivisions unevenly or rushing rests as beat duration halves—requiring tighter rhythmic subdivision and lighter articulation to preserve clarity.",
+                            "Allowing the pitch centre to drift sharp automatically, since doubling tempo physically doubles the vibration frequency of acoustic instruments.",
+                            "Increasing dynamic volume proportionally on every bar because faster tempos always require forte projection to remain audible."
+                        ],
+                        correctAnswer: "Compressing short subdivisions unevenly or rushing rests as beat duration halves—requiring tighter rhythmic subdivision and lighter articulation to preserve clarity.",
+                        hint: "Analytical Hint: When beat duration halves from 909 ms to 455 ms, proportional accuracy and articulation space become far harder to maintain—not acoustic frequency.",
+                        successMsg: "Principle Synthesis: Scaling BPM alters temporal duration while preserving exact rhythmic ratios; maintaining clean articulation and unhurried rests prevents fast passages from smearing together."
+                    },
+                    {
+                        conceptId: 8,
+                        conceptTitle: 'Simple Triple vs. Compound Duple Metre',
+                        instruction: "Transcribing a regional folk dance, two students debate whether a passage with six quavers per bar is in 3/4 or 6/8 metre. Which metric cue resolves the ambiguity definitively?",
+                        visualHTML: `<div>🎼</div>`,
+                        options: [
+                            "Identify the recurring accent pattern: three groups of two quavers indicate simple triple 3/4, whereas two broad dotted-crotchet pulses of three quavers indicate compound duple 6/8.",
+                            "Measure the overall song tempo in BPM, since any passage faster than 110 BPM must be notated in 6/8 while slower pieces require 3/4.",
+                            "Count the total number of notes per bar, because 6/8 contains six beats whereas 3/4 can never hold six quavers."
+                        ],
+                        correctAnswer: "Identify the recurring accent pattern: three groups of two quavers indicate simple triple 3/4, whereas two broad dotted-crotchet pulses of three quavers indicate compound duple 6/8.",
+                        hint: "Analytical Hint: Both 3/4 and 6/8 hold exactly six quavers per bar. What separates them is how those six quavers are grouped by pulse accents.",
+                        successMsg: "Principle Synthesis: Metre is defined by hierarchical beat grouping rather than raw note counts or speed—distinguishing 3/4's three binary beats from 6/8's two ternary pulses."
+                    },
+                    {
+                        conceptId: 9,
+                        conceptTitle: 'Distributed Attention in Ensemble Timing',
+                        instruction: "During an unconducted assembly waiata, the acoustic rhythm section gradually accelerates while vocalists lag behind by a semiquaver. Which real-time ensemble strategy restores groove lock without disrupting the performance?",
+                        visualHTML: `<div>👂</div>`,
+                        options: [
+                            "Shift to outward, distributed listening—anchoring both vocalists and guitarists to a shared rhythmic subdivision and visual phrasing cue to converge smoothly on one pulse.",
+                            "Instruct the rhythm section to double its strumming volume so sheer acoustic dominance forces the singers to catch up instantaneously.",
+                            "Have each musician ignore neighbouring sections and lock strictly to an internal mental count to eliminate external timing interference."
+                        ],
+                        correctAnswer: "Shift to outward, distributed listening—anchoring both vocalists and guitarists to a shared rhythmic subdivision and visual phrasing cue to converge smoothly on one pulse.",
+                        hint: "Analytical Hint: Compare unilateral isolation or volume dominance against mutual real-time adjustment—what happens if singers and players stop negotiating the shared subdivision?",
+                        successMsg: "Principle Synthesis: Tight ensemble cohesion depends on mutual phase-correction via outward listening and shared subdivisions; brute volume or isolated counting typically widens micro-timing drift."
+                    },
+                    {
+                        conceptId: 10,
+                        conceptTitle: 'Cognitive Load & Deliberate Practice',
+                        instruction: "With five days until an NCEA solo performance assessment, a marimba student repeatedly plays the entire four-minute piece at concert tempo, stumbling over the same four-bar polyrhythmic transition each time. Why is this routine counterproductive?",
+                        visualHTML: `<div>🎯</div>`,
+                        options: [
+                            "Full-speed run-throughs reinforce erroneous motor schemas under cognitive overload; isolating the transition slowly with interleaved tempo increments builds accurate automaticity.",
+                            "Practising at full tempo exhausts physical forearm endurance before performance day, whereas mentally reading the score eliminates the need for motor practice.",
+                            "Errors in a four-bar passage cannot be corrected within five days once a musician has played the piece incorrectly more than twice."
+                        ],
+                        correctAnswer: "Full-speed run-throughs reinforce erroneous motor schemas under cognitive overload; isolating the transition slowly with interleaved tempo increments builds accurate automaticity.",
+                        hint: "Analytical Hint: Connect motor-skill acquisition to Sweller's CLT—what happens to working memory and long-term procedural schemas when you rehearse errors at full speed?",
+                        successMsg: "Principle Synthesis: Deliberate, chunked slow practice lowers intrinsic processing demand so working memory encodes error-free motor programs before tempo increases—whereas unguided run-throughs entrench mistakes."
+                    }
+                ]
+            },
+            {
+                id: 3,
+                stage: 'Integration / Sprout • SOLO Relational (Merit)',
+                soloShort: 'SOLO Relational',
+                title: '3. Sprout: Contour, Dynamics & Room Acoustics',
+                icon: '🎵',
+                subject: 'Melodic Arch, Dynamic Curves, Rests, Overtone Spectra & RT60 (Concepts 11–15)',
+                characterId: 'svg-piwakawaka',
+                questions: [
+                    {
+                        conceptId: 11,
+                        conceptTitle: 'Melodic Contour & Interval Recovery',
+                        instruction: "Drafting an original chorus for a senior composition portfolio, you pair conjunct stepwise phrases with a single ascending major-sixth leap onto the climactic lyric, followed by a gentle stepwise descent. Why does this contour hold listener memory effectively?",
+                        visualHTML: `<div>📈</div>`,
+                        options: [
+                            "Stepwise motion establishes a predictable baseline that lowers processing strain, giving the isolated upward leap high perceptual salience before stepwise recovery restores balance.",
+                            "Frequent large leaps are acoustically impossible for human vocal folds to sustain in tune, so every professional melody restricts itself to one leap per song.",
+                            "Upward melodic leaps automatically increase tempo perception, creating artificial rhythmic excitement even when the harmony remains static."
+                        ],
+                        correctAnswer: "Stepwise motion establishes a predictable baseline that lowers processing strain, giving the isolated upward leap high perceptual salience before stepwise recovery restores balance.",
+                        hint: "Analytical Hint: Consider Gestalt proximity and expectation—why does a single well-placed leap stand out far more than a melody built entirely out of wide jumps?",
+                        successMsg: "Principle Synthesis: Melodic craft balances conjunct stability with strategic disjunct contrast; gap-fill stepwise recovery resolves the kinetic tension of a climactic leap without overloading listener memory."
+                    },
+                    {
+                        conceptId: 12,
+                        conceptTitle: 'Dynamic Architecture & Perceived Loudness',
+                        instruction: "An orchestral arrangement stays at fortissimo across an entire two-minute finale, yet examiners note the closing climax feels strangely flat. Why did removing a prior piano-to-crescendo build weaken the ending's emotional power?",
+                        visualHTML: `<div>🦁</div>`,
+                        options: [
+                            "Auditory perception adapts to sustained high SPL, reducing sensitivity; strategic quiet passages and controlled crescendos reset dynamic contrast so the climax registers with full impact.",
+                            "Orchestral instruments lose harmonic overtones when played loudly for over sixty seconds, turning fortissimo chords into dull sine waves.",
+                            "Sustained fortissimo playing forces the conductor to halve the tempo, draining rhythmic momentum before the final cadence."
+                        ],
+                        correctAnswer: "Auditory perception adapts to sustained high SPL, reducing sensitivity; strategic quiet passages and controlled crescendos reset dynamic contrast so the climax registers with full impact.",
+                        hint: "Analytical Hint: Think about sensory adaptation—if everything is played at maximum volume, what baseline does the listener's ear have left to measure a climax against?",
+                        successMsg: "Principle Synthesis: Musical impact relies on relative dynamic range rather than constant maximum SPL; carving out piano space and shaping crescendos exploits contrast to amplify climactic payoff."
+                    },
+                    {
+                        conceptId: 13,
+                        conceptTitle: 'Structural Silence & Anticipatory Tension',
+                        instruction: "Just before the final cadence of a kapa haka item, the entire ensemble executes a crisp two-beat grand pause on an unresolved dominant chord. How do those silent beats function structurally?",
+                        visualHTML: `<div>🤫</div>`,
+                        options: [
+                            "They act as active rhythmic architecture—suspending harmonic resolution in memory, synchronising ensemble breath, and sharpening transient impact when the tonic enters.",
+                            "They serve primarily as an acoustic cooldown period allowing room reverberation to drop to zero so the choir's pitch centre can reset.",
+                            "They momentarily suspend the piece's metre so the lead vocalist can re-enter freely without counting beats."
+                        ],
+                        correctAnswer: "They act as active rhythmic architecture—suspending harmonic resolution in memory, synchronising ensemble breath, and sharpening transient impact when the tonic enters.",
+                        hint: "Analytical Hint: Does the underlying pulse vanish during a measured two-beat rest, or does the audience keep feeling the beats while anticipating harmonic resolution?",
+                        successMsg: "Principle Synthesis: Measured rests sustain internalised pulse while withholding expected resolution; that controlled tension amplifies the perceptual punch of the subsequent downbeat."
+                    },
+                    {
+                        conceptId: 14,
+                        conceptTitle: 'Timbre, Overtone Spectra & Attack Transients',
+                        instruction: "A cello and a carved kōauau sustain A4 (440 Hz) at identical decibel levels in an acoustic test, yet listeners identify both instantaneously. Which two acoustic properties separate their timbres?",
+                        visualHTML: `<div>🎨</div>`,
+                        options: [
+                            "Their distinct attack transients—bow friction versus breath edge-tone—and the unique relative amplitudes of harmonic overtones above the shared 440 Hz fundamental.",
+                            "Slight hidden differences in fundamental frequency, because two unlike instrument families can never lock onto the exact same 440 Hz pitch.",
+                            "Divergent propagation speeds through air, causing wooden wind overtones to reach the listener several milliseconds after bowed string waves."
+                        ],
+                        correctAnswer: "Their distinct attack transients—bow friction versus breath edge-tone—and the unique relative amplitudes of harmonic overtones above the shared 440 Hz fundamental.",
+                        hint: "Analytical Hint: Both fundamental frequency and loudness are controlled as equal. Look at the first milliseconds of note onset and the harmonic recipe stacked above 440 Hz.",
+                        successMsg: "Principle Synthesis: Timbre arises from spectral envelope (overtone amplitudes) and temporal envelope (especially attack transients)—which is why removing a note's initial attack makes instruments dramatically harder to identify."
+                    },
+                    {
+                        conceptId: 15,
+                        conceptTitle: 'Early Reflections, Reverberation Time & Echo',
+                        instruction: "Performing rapid staccato violin passages in a bare gymnasium blurs notes into an unintelligible wash, whereas clapping toward a cliff 60 metres away returns a crisp separate repetition. What acoustic threshold separates reverberation from distinct echo?",
+                        visualHTML: `<div>🏔️</div>`,
+                        options: [
+                            "Reflections arriving within roughly 50 milliseconds fuse into continuous reverberation that lengthens RT60, whereas delays beyond that perceptual threshold separate into a distinct echo.",
+                            "Indoor walls reflect only low frequencies to form reverberation, while outdoor rock cliffs reflect exclusively high frequencies to produce echoes.",
+                            "Reverberation occurs only when sound bounces off timber surfaces, whereas concrete and stone always produce single discrete echoes."
+                        ],
+                        correctAnswer: "Reflections arriving within roughly 50 milliseconds fuse into continuous reverberation that lengthens RT60, whereas delays beyond that perceptual threshold separate into a distinct echo.",
+                        hint: "Analytical Hint: Calculate round-trip travel time at 343 m/s. When reflections overlap rapidly in a room versus returning after ~350 ms from a distant cliff, how does the brain integrate them?",
+                        successMsg: "Principle Synthesis: The precedence (Haas) effect fuses rapid dense reflections into smooth reverberation, whereas a long acoustic path exceeding ~50 ms separates the reflection into a discrete echo."
+                    }
+                ]
+            },
+            {
+                id: 4,
+                stage: 'Integration / Sprout • SOLO Relational (Merit)',
+                soloShort: 'SOLO Relational',
+                title: '4. Sprout: Organology & Taonga Pūoro Physics',
+                icon: '🪈',
+                subject: 'Harmonic Overtones, Mersenne Laws, Aerophones, Pūrerehua & Piano Mechanics (Concepts 16–20)',
+                characterId: 'svg-kiwi',
+                questions: [
+                    {
+                        conceptId: 16,
+                        conceptTitle: 'Harmonic vs. Inharmonic Percussion Spectra',
+                        instruction: "Comparing spectral graphs of a concert marimba bar and a snare drum, you see clean integer-multiple overtone peaks for the marimba but a dense scatter of frequencies for the snare. Why does this dictate their musical roles?",
+                        visualHTML: `<div>🥁</div>`,
+                        options: [
+                            "Undercut marimba bars align harmonic partials so the brain extracts a clear pitch centre, whereas circular snare membranes and wire snares produce inharmonic spectra suited to rhythmic transients.",
+                            "Snare drums generate acoustic waves below 20 Hz that lie beneath human pitch perception, whereas marimbas operate strictly above 1000 Hz.",
+                            "Wooden resonators automatically filter out all overtones leaving pure sine waves, while metal drum shells amplify every frequency equally."
+                        ],
+                        correctAnswer: "Undercut marimba bars align harmonic partials so the brain extracts a clear pitch centre, whereas circular snare membranes and wire snares produce inharmonic spectra suited to rhythmic transients.",
+                        hint: "Analytical Hint: Pitch clarity depends on whether overtones align in simple integer ratios (harmonics) or clash in irregular ratios (inharmonic partials).",
+                        successMsg: "Principle Synthesis: Luthiers carve arches beneath marimba bars specifically to tune overtones into harmonic ratios for definite pitch, whereas snare wires deliberately inject broadband inharmonic energy for crisp rhythmic bite."
+                    },
+                    {
+                        conceptId: 17,
+                        conceptTitle: 'Mersenne’s Laws of Vibrating Strings',
+                        instruction: "A cellist switches from an open C string to stopping the string precisely at its midpoint while keeping bow pressure steady, then notices the tone leaps upward by an exact octave. Which physical relationship governs this precision?",
+                        visualHTML: `<div>🎻</div>`,
+                        options: [
+                            "Halving the vibrating string length doubles its fundamental frequency (2:1 ratio) under constant tension and linear mass density, producing an exact acoustic octave.",
+                            "Finger pressure doubles string tension along the full neck length, which multiplies wave amplitude until the octave harmonic becomes louder than the open string.",
+                            "Shortening the string halves its mass per unit length, causing the wooden bridge to vibrate at twice its natural resonant speed."
+                        ],
+                        correctAnswer: "Halving the vibrating string length doubles its fundamental frequency (2:1 ratio) under constant tension and linear mass density, producing an exact acoustic octave.",
+                        hint: "Analytical Hint: Recall Mersenne's law: f = (1 / 2L) √(T / μ). When tension T and linear density μ stay constant, how does halving L affect frequency f?",
+                        successMsg: "Principle Synthesis: Fundamental string frequency varies inversely with vibrating length and proportionally with the square root of tension over mass density—making halving length the universal physical basis of the octave."
+                    },
+                    {
+                        conceptId: 18,
+                        conceptTitle: 'Conical Aerophones & Pūtātara Acoustics',
+                        instruction: "A taonga pūoro practitioner demonstrates a traditional pūtātara (conch shell trumpet) beside a modern brass horn. Although neither has valves or reeds, players can still shift pitches slightly. What physical factors control the pūtātara's sounded pitch?",
+                        visualHTML: `<div>🐚</div>`,
+                        options: [
+                            "Lip tension excites resonant modes of the shell's spiral conical air column, while hand-shading at the shell aperture alters effective acoustic length and impedance to bend pitch.",
+                            "Blowing harder increases airflow velocity past the speed of sound inside the shell, shifting pitch upward independently of lip vibration.",
+                            "The calcium carbonate walls ring like a struck bell, so pitch depends entirely on shell weight rather than the internal air column."
+                        ],
+                        correctAnswer: "Lip tension excites resonant modes of the shell's spiral conical air column, while hand-shading at the shell aperture alters effective acoustic length and impedance to bend pitch.",
+                        hint: "Analytical Hint: Think of how French horn players use hand-stopping inside the bell alongside embouchure adjustments to modify air-column resonance.",
+                        successMsg: "Principle Synthesis: Like brass instruments, the pūtātara is a lip-vibrated conical aerophone; embouchure selects resonant air-column modes while aperture hand-shading subtly alters acoustic length and timbral warmth."
+                    },
+                    {
+                        conceptId: 19,
+                        conceptTitle: 'Aerodynamic Vortex Shedding in the Pūrerehua',
+                        instruction: "During an acoustics demonstration, spinning a carved wooden pūrerehua faster on its flax cord raises both its pulsing modulation rate and perceived pitch, then slowing it drops the tone into a deep throb. What aerodynamic mechanism generates this sound?",
+                        visualHTML: `<div>🌀</div>`,
+                        options: [
+                            "Rapid axial autorotation combined with orbital sweep sheds periodic air vortices; higher rotational speed increases pressure-pulse frequency and acoustic intensity simultaneously.",
+                            "Tension along the twisted flax cord turns the string into a bowed chordophone whose vibration radiates through the flat wooden blade.",
+                            "Air rushing through microscopic pores in native timber produces a fixed-pitch edge tone whose volume alone changes with swinging speed."
+                        ],
+                        correctAnswer: "Rapid axial autorotation combined with orbital sweep sheds periodic air vortices; higher rotational speed increases pressure-pulse frequency and acoustic intensity simultaneously.",
+                        hint: "Analytical Hint: Notice that the pūrerehua is a free aerophone—the wood acts directly on open air without an enclosed pipe. What happens when blade spin rate accelerates?",
+                        successMsg: "Principle Synthesis: Classified as a free aerophone, the pūrerehua generates acoustic waves through autorotating vortex shedding; faster orbital velocity couples directly to higher spin rate, elevating both frequency and amplitude."
+                    },
+                    {
+                        conceptId: 20,
+                        conceptTitle: 'Dual Organology of the Concert Piano',
+                        instruction: "Inside a grand piano, high-tension steel strings rest on a spruce soundboard while felt hammers strike and immediately rebound via an escapement mechanism. Why is hammer rebound just as critical to tone as the strike itself?",
+                        visualHTML: `<div>🎹</div>`,
+                        options: [
+                            "Instant escapement lets the struck string vibrate freely across the soundboard; if felt lingered against the wire, it would immediately damp upper harmonics and choke sustain.",
+                            "Hammer rebound pulls the string upward after impact to add a second plucked attack that doubles perceived loudness.",
+                            "Escapement disconnects the damper pedal mechanically so lower bass strings never resonate sympathetically."
+                        ],
+                        correctAnswer: "Instant escapement lets the struck string vibrate freely across the soundboard; if felt lingered against the wire, it would immediately damp upper harmonics and choke sustain.",
+                        hint: "Analytical Hint: Imagine leaving a soft felt mallet pressed firmly against a ringing xylophone bar or guitar string—what happens to energy transfer and sustain?",
+                        successMsg: "Principle Synthesis: The acoustic piano bridges percussion excitation and string resonance; precision escapement ensures brief energy transfer followed by unobstructed string oscillation until key release drops the felt damper."
+                    }
+                ]
+            },
+            {
+                id: 5,
+                stage: 'Integration / Sprout • SOLO Relational (Merit)',
+                soloShort: 'SOLO Relational',
+                title: '5. Sprout: Texture, Balance & Kapa Haka Harmony',
+                icon: '🎤',
+                subject: 'Texture Shifts, Spectral Masking, Counterpoint, Kapa Haka & Call-Response (Concepts 21–25)',
+                characterId: 'svg-kea',
+                questions: [
+                    {
+                        conceptId: 21,
+                        conceptTitle: 'Monophony, Homophony & Textural Contrast',
+                        instruction: "Arranging a bilingual choral work for Big Sing regionals, you open Verse 1 in strict unison across all 32 voices before splitting into four-part homophonic harmony at the chorus. Why does this textural shift heighten structural drama?",
+                        visualHTML: `<div>🫂</div>`,
+                        options: [
+                            "Unison concentrates acoustic power on one transparent melodic line, creating stark contrast when four-part chords suddenly widen the harmonic spectrum and emotional density.",
+                            "Opening in unison allows singers to warm up out of tune quietly before four-part chords mask individual pitch errors in the chorus.",
+                            "Four-part harmony automatically doubles the overall decibel level compared with 32 voices singing the identical frequency in unison."
+                        ],
+                        correctAnswer: "Unison concentrates acoustic power on one transparent melodic line, creating stark contrast when four-part chords suddenly widen the harmonic spectrum and emotional density.",
+                        hint: "Analytical Hint: Compare textural density and harmonic colour—does splitting 32 voices across four pitches change total vocal power, or does it transform harmonic width?",
+                        successMsg: "Principle Synthesis: Deliberate textural progression from monophonic unison to rich homophony uses contrast in harmonic density—not raw decibel gain—to signal formal arrival and heighten emotional lift."
+                    },
+                    {
+                        conceptId: 22,
+                        conceptTitle: 'Foreground-Background Balance & Frequency Masking',
+                        instruction: "During an NCEA group performance, an acoustic guitarist strums dense mid-range barre chords in the same pitch register as a delicate alto soloist, obscuring the lyrics even at moderate volume. Which arrangement adjustment solves the masking cleanly?",
+                        visualHTML: `<div>🌟</div>`,
+                        options: [
+                            "Thin the guitar's rhythmic density, drop its dynamic level, and re-voice chords into a complementary register so the vocal formant band sits unmasked in the foreground.",
+                            "Ask the soloist to strain into chest belt throughout the verse so vocal SPL forcibly overpowers the overlapping guitar frequencies.",
+                            "Add a keyboard doubling the exact mid-range guitar chords to stabilise the harmonic foundation beneath the singer."
+                        ],
+                        correctAnswer: "Thin the guitar's rhythmic density, drop its dynamic level, and re-voice chords into a complementary register so the vocal formant band sits unmasked in the foreground.",
+                        hint: "Analytical Hint: Auditory masking is strongest when two parts compete in the same frequency range and rhythmic density. How can the accompaniment carve out spectral space?",
+                        successMsg: "Principle Synthesis: Effective ensemble balance pairs dynamic restraint with registral separation; clearing overlapping mid-range frequencies preserves vocal intelligibility without forcing vocal fatigue."
+                    },
+                    {
+                        conceptId: 23,
+                        conceptTitle: 'Contrapuntal Independence in Duets',
+                        instruction: "Composing a flute and cello duet, you want the cello line to read as a genuine polyphonic countermelody rather than plain harmonic accompaniment. Which two compositional choices establish true melodic independence?",
+                        visualHTML: `<div>🤝</div>`,
+                        options: [
+                            "Employ contrary or oblique melodic motion alongside complementary rhythmic activity—moving during the flute's sustained notes and resting or holding during busy flute figures.",
+                            "Keep both instruments locked in parallel octaves on identical rhythms so neither voice clashes harmonically across the bar line.",
+                            "Restrict the cello to repeating root-position tonic and dominant bass notes on beat one while the flute improvises freely above."
+                        ],
+                        correctAnswer: "Employ contrary or oblique melodic motion alongside complementary rhythmic activity—moving during the flute's sustained notes and resting or holding during busy flute figures.",
+                        hint: "Analytical Hint: For the ear to track two separate melodies at once, they need distinct shapes and staggered rhythmic moments rather than moving in lockstep.",
+                        successMsg: "Principle Synthesis: True counterpoint balances harmonic coherence with rhythmic and directional independence; complementary phrasing prevents cognitive clutter so listeners perceive an active two-voice conversation."
+                    },
+                    {
+                        conceptId: 24,
+                        conceptTitle: 'Vowel Unification & Harmonic Lock in Kapa Haka',
+                        instruction: "Preparing a kapa haka rōpū for regional competition, harmonies in a waiata-ā-ringa sound slightly rough despite every section knowing its exact notes. Why do tutors drill unified vowel shapes and crisp synchronised consonant releases alongside poi timing?",
+                        visualHTML: `<div>🌿</div>`,
+                        options: [
+                            "Aligned vowel formants reinforce shared harmonic overtones while synchronised attacks and releases prevent transient smear, making chords ring with acoustic lock and clarity.",
+                            "Identical vowel shapes flatten out natural dynamic contrast so quiet singers blend invisibly into the back row.",
+                            "Synchronised poi movement generates wind currents that physically straighten sound waves across the stage."
+                        ],
+                        correctAnswer: "Aligned vowel formants reinforce shared harmonic overtones while synchronised attacks and releases prevent transient smear, making chords ring with acoustic lock and clarity.",
+                        hint: "Analytical Hint: Remember from Concept 4 that vowel shape tunes vocal-tract formants. What happens to blended overtones when different singers shape the same vowel inconsistently?",
+                        successMsg: "Principle Synthesis: Choral and kapa haka resonance depends on matched vowel formants and precision rhythmic alignment; when overtones align in phase on the shared pulse, harmonies project with ringing acoustic brilliance."
+                    },
+                    {
+                        conceptId: 25,
+                        conceptTitle: 'Functional Dynamics of Call-and-Response',
+                        instruction: "At a formal pōwhiri, the kaitātaki delivers a solo karanga or opening musical call before the full rōpū answers cleanly in pitch and tempo. Beyond tradition, what real-time musical coordination problem does call-and-response solve without a conductor?",
+                        visualHTML: `<div>📣</div>`,
+                        options: [
+                            "The leader's solo call establishes live pitch reference, tempo, rhythmic articulation, and emotional intensity immediately before the ensemble locks in collectively.",
+                            "It splits performance stamina in half so neither the leader nor the group ever sings for more than two bars consecutively.",
+                            "It eliminates harmonic complexity because call-and-response traditions can operate only in strict monophonic unison."
+                        ],
+                        correctAnswer: "The leader's solo call establishes live pitch reference, tempo, rhythmic articulation, and emotional intensity immediately before the ensemble locks in collectively.",
+                        hint: "Analytical Hint: Consider how an unconducted outdoor ensemble synchronises pitch centre and speed instantly in variable acoustics—what acoustic information travels inside the opening call?",
+                        successMsg: "Principle Synthesis: Across Aotearoa kapa haka, West African drumming, and jazz, call-and-response acts as a living coordination protocol—embedding pitch, pulse, and affect directly into musical dialogue."
+                    }
+                ]
+            },
+            {
+                id: 6,
+                stage: 'Integration / Sprout • SOLO Relational (Merit)',
+                soloShort: 'SOLO Relational',
+                title: '6. Sprout: Intonation, Architecture & Psychophysiology',
+                icon: '🔧',
+                subject: 'Beat Frequencies, Targeted Rehearsal, Acoustic Absorption, Chamber Cues & Psychophysiology (Concepts 26–30)',
+                characterId: 'svg-whio',
+                questions: [
+                    {
+                        conceptId: 26,
+                        conceptTitle: 'Phase Interference & Beat Frequency Tuning',
+                        instruction: "Two guitarists tune their A strings together and hear a rhythmic amplitude pulsation occurring four times per second (4 Hz). As one player turns a tuning peg slowly, the wobble accelerates to 7 Hz. What does that physics tell them immediately?",
+                        visualHTML: `<div>🔧</div>`,
+                        options: [
+                            "Beat frequency equals the difference between the two pitches (|f1 - f2|); because beating sped up from 4 Hz to 7 Hz, they tuned further away and must reverse direction until the wobble vanishes.",
+                            "Faster beating indicates the strings are approaching sympathetic resonance, so they should keep tightening until the wobble exceeds 20 Hz.",
+                            "The 7 Hz wobble is caused by wooden bridge vibration rather than pitch mismatch, meaning both strings are already identically tuned."
+                        ],
+                        correctAnswer: "Beat frequency equals the difference between the two pitches (|f1 - f2|); because beating sped up from 4 Hz to 7 Hz, they tuned further away and must reverse direction until the wobble vanishes.",
+                        hint: "Analytical Hint: Use the beat-frequency formula f_beat = |f1 - f2|. If the beat rate increases from 4 per second to 7 per second, did the frequency gap shrink or widen?",
+                        successMsg: "Principle Synthesis: Acoustic beating arises from alternating constructive and destructive wave interference at |f1 - f2|; widening beat speed signals movement away from unison, guiding ear-tuning directly back to zero beats."
+                    },
+                    {
+                        conceptId: 27,
+                        conceptTitle: 'Diagnostic Rehearsal & Working Memory',
+                        instruction: "In a combined school orchestra and kapa haka rehearsal, the tempo transition at bar 24 breaks down repeatedly across three full run-throughs. Why does stopping to isolate bars 22–26 with pencilled visual cues outperform restarting from bar 1?",
+                        visualHTML: `<div>🎭</div>`,
+                        options: [
+                            "It targets the exact causal failure point, offloads cue memory onto score annotations, and gives musicians immediate corrective feedback without fatiguing them on already-mastered sections.",
+                            "Full run-throughs are unnecessary at any stage of rehearsal because individual four-bar chunks automatically stitch together under concert adrenaline.",
+                            "Pencil markings slow down sight-reading speed intentionally, forcing players to watch the conductor rather than their notation."
+                        ],
+                        correctAnswer: "It targets the exact causal failure point, offloads cue memory onto score annotations, and gives musicians immediate corrective feedback without fatiguing them on already-mastered sections.",
+                        hint: "Analytical Hint: Compare cognitive efficiency—replaying 21 clean bars consumes rehearsal time and mental stamina before reaching the one boundary condition causing failure.",
+                        successMsg: "Principle Synthesis: High-yield rehearsal treats breakdowns diagnostically: isolating the transition, externalising cues onto the score to reduce working-memory load, and verifying clean continuity before reintegrating into full runs."
+                    },
+                    {
+                        conceptId: 28,
+                        conceptTitle: 'Architectural Absorption vs. Diffusion',
+                        instruction: "A newly built school auditorium features parallel concrete walls and floor-to-ceiling glazing, giving an excessive 3.4-second RT60 that destroys spoken and choral diction. Which acoustic treatment plan solves clarity without deadening orchestral warmth?",
+                        visualHTML: `<div>🏛️</div>`,
+                        options: [
+                            "Install porous broadband absorbers and heavy drapes to tame excessive decay, paired with angled timber diffusers to scatter early reflections evenly without killing natural liveliness.",
+                            "Line every single wall, ceiling, and floor surface in thick anechoic foam so RT60 drops close to 0.0 seconds across all frequencies.",
+                            "Raise PA microphone gain and add extra high-frequency treble boost so direct speaker energy overwhelms the concrete reflections."
+                        ],
+                        correctAnswer: "Install porous broadband absorbers and heavy drapes to tame excessive decay, paired with angled timber diffusers to scatter early reflections evenly without killing natural liveliness.",
+                        hint: "Analytical Hint: Weigh the trade-off between two extremes—3.4 seconds muddies diction, while 0.0 seconds feels acoustically lifeless for choirs and orchestras. And what does boosting PA volume do in a reflective room?",
+                        successMsg: "Principle Synthesis: Concert hall acoustics balance absorption (controlling excess RT60) with diffusion (preserving enveloping warmth); merely raising PA volume energises the room's reflections proportionally, worsening muddiness."
+                    },
+                    {
+                        conceptId: 29,
+                        conceptTitle: 'Preparatory Kinematics in Unconducted Ensembles',
+                        instruction: "Performing a Mozart string quartet without a conductor, the first violinist lifts the bow briskly at an upbeat tempo before the ensemble plays a slow, solemn opening chord—causing ragged entries. What broke down in the chamber cue?",
+                        visualHTML: `<div>🎪</div>`,
+                        options: [
+                            "A silent breath-and-bow upbeat must embody the exact upcoming tempo, dynamic weight, and articulation; a brisk upbeat transmits contradictory kinematic data for a slow chord.",
+                            "String players cannot synchronise without an audible metronome click or whispered count-in before bar 1.",
+                            "Only the cellist should lead slow openings because low-frequency bass notes travel slower across the stage than violin tones."
+                        ],
+                        correctAnswer: "A silent breath-and-bow upbeat must embody the exact upcoming tempo, dynamic weight, and articulation; a brisk upbeat transmits contradictory kinematic data for a slow chord.",
+                        hint: "Analytical Hint: A preparatory gesture communicates three variables simultaneously—speed, volume, and attack style. What happens when gesture speed contradicts the intended tempo?",
+                        successMsg: "Principle Synthesis: Unconducted chamber ensembles rely on congruent preparatory kinematics; an in-tempo breath and matched bow arc align every player's internal clock and dynamic weight before sound begins."
+                    },
+                    {
+                        conceptId: 30,
+                        conceptTitle: 'Musical Entrainment & Autonomic Regulation',
+                        instruction: "Clinical music therapists and cultural traditions alike—such as Aotearoa lullabies like \"Hine e Hine\"—pair slow steady tempos (60–72 BPM), narrow melodic contours, and soft timbres to calm distressed listeners. What psychophysiological mechanism explains this cross-cultural convergence?",
+                        visualHTML: `<div>🌙</div>`,
+                        options: [
+                            "Autonomic entrainment: predictable slow pulses, gentle dynamic envelopes, and absent sharp transients down-regulate sympathetic arousal, encouraging slower respiration and heart-rate variability.",
+                            "Acoustic masking: slow melodies emit sub-audible frequencies that physically block cortisol receptors inside the inner ear.",
+                            "Pure cultural conditioning: lullaby features have no measurable physiological effect unless listeners grew up speaking the lyric's native language."
+                        ],
+                        correctAnswer: "Autonomic entrainment: predictable slow pulses, gentle dynamic envelopes, and absent sharp transients down-regulate sympathetic arousal, encouraging slower respiration and heart-rate variability.",
+                        hint: "Analytical Hint: Notice how similar lullaby traits appear across unrelated cultures worldwide—what biological link connects predictable slow acoustic pulses with breathing and arousal?",
+                        successMsg: "Principle Synthesis: While cultural familiarity deepens comfort, slow predictable pulse, low harmonic tension, and soft attack transients engage measurable autonomic entrainment across cultures, lowering physiological stress."
+                    }
+                ]
+            },
+            {
+                id: 7,
+                stage: 'Integration / Stem • SOLO Relational (Merit)',
+                soloShort: 'SOLO Relational',
+                title: '7. Stem: Notation Systems, Tonality & Orchestration',
+                icon: '🎼',
+                subject: 'Two-Axis Encoding, Harmonic Quality, Orchestra Acoustics, Conducting & Ternary Form (Concepts 31–35)',
+                characterId: 'svg-ruru',
+                questions: [
+                    {
+                        conceptId: 31,
+                        conceptTitle: 'Staff Notation as a Two-Dimensional Information System',
+                        instruction: "Comparing Western five-line staff notation against graphic scores and audio waveforms, a musicology student notes that staff notation excels at sight-reading tonal ensemble works yet struggles to represent microtonal taonga pūoro slides. Why?",
+                        visualHTML: `<div>🎼</div>`,
+                        options: [
+                            "Standard staff notation maps discrete twelve-tone pitch onto the vertical axis and proportional time horizontally, prioritising fixed-pitch reproducibility over continuous microtonal pitch glides.",
+                            "Five-line notation encodes volume vertically and pitch horizontally, leaving no visual dimension available for rhythmic duration.",
+                            "Staff notation can only represent instruments invented in Europe and mathematically prohibits writing notes shorter than a semiquaver."
+                        ],
+                        correctAnswer: "Standard staff notation maps discrete twelve-tone pitch onto the vertical axis and proportional time horizontally, prioritising fixed-pitch reproducibility over continuous microtonal pitch glides.",
+                        hint: "Analytical Hint: Evaluate what any representational system optimises—and what it leaves out. How does discrete line-and-space quantization treat continuous pitch bends?",
+                        successMsg: "Principle Synthesis: Every notation system makes representational trade-offs; Western staff notation's quantized pitch-versus-time grid enables rapid tonal ensemble coordination, while graphic or oral systems better capture continuous microtonal inflection."
+                    },
+                    {
+                        conceptId: 32,
+                        conceptTitle: 'Intervallic Structure of Major vs. Minor Triads',
+                        instruction: "Scoring an NCEA short film scene where tension resolves into relief, you transform a C minor triad (C–E♭–G) into C major (C–E♮–G) while keeping instrumentation, tempo, and loudness unchanged. Why does shifting a single note alter perceived emotional valence so strongly?",
+                        visualHTML: `<div>🎹</div>`,
+                        options: [
+                            "Raising the third by one semitone reconfigures the stacked intervals from minor-over-major thirds to major-over-minor thirds, aligning closer to lower natural harmonic-series ratios and learned tonal associations.",
+                            "Moving E-flat up to E-natural shifts the chord's fundamental acoustic root from C to G, doubling perceived brightness.",
+                            "Major triads always generate higher decibel levels than minor triads because natural notes resonate without interference on equal-tempered pianos."
+                        ],
+                        correctAnswer: "Raising the third by one semitone reconfigures the stacked intervals from minor-over-major thirds to major-over-minor thirds, aligning closer to lower natural harmonic-series ratios and learned tonal associations.",
+                        hint: "Analytical Hint: Both C minor and C major share the exact same root (C) and perfect fifth (G). Examine how shifting the mediant (third) changes internal interval structure and harmonic alignment.",
+                        successMsg: "Principle Synthesis: Triad quality hinges on the third's interval above the root; altering that single semitone shifts both acoustic roughness/harmonic-series alignment and culturally reinforced expressive expectations."
+                    },
+                    {
+                        conceptId: 33,
+                        conceptTitle: 'Acoustic Engineering of Symphonic Seating',
+                        instruction: "Planning stage layout for a 60-piece youth symphony in a reverberant town hall, you seat violins and cellos at the front rim, woodwinds in the elevated middle, and brass plus timpani on rear risers. What multi-variable acoustic constraint governs this geometry?",
+                        visualHTML: `<div>🎻</div>`,
+                        options: [
+                            "Acoustic output and directivity: lower-SPL strings require front-edge proximity and large section numbers, whereas high-energy directional brass and percussion balance cleanly from rear risers.",
+                            "Pitch-dependent sound speed: treble violins sit forward so high frequencies arrive before low timpani waves reach the audience.",
+                            "Stage temperature gradients: brass tubing must remain near back-wall vents because stage lighting warms front-row strings out of tune."
+                        ],
+                        correctAnswer: "Acoustic output and directivity: lower-SPL strings require front-edge proximity and large section numbers, whereas high-energy directional brass and percussion balance cleanly from rear risers.",
+                        hint: "Analytical Hint: Compare the raw sound-pressure output and directional bell projection of one trumpet against one violin—how do distance and section size create natural unamplified balance?",
+                        successMsg: "Principle Synthesis: Standard orchestral seating is unamplified acoustic engineering—balancing unequal instrument SPL, bell directivity, and conductor sightlines so delicate woodwind solos and strings are not overwhelmed by brass."
+                    },
+                    {
+                        conceptId: 34,
+                        conceptTitle: 'Macro-Balance & Real-Time Conducting',
+                        instruction: "During a symphony rehearsal, percussionists complain they already know the steady 4/4 beat and wonder why the conductor keeps shaping gestures toward them during loud passages. What acoustic reality makes the conductor indispensable from the podium?",
+                        visualHTML: `<div>🪄</div>`,
+                        options: [
+                            "Seated inside loud rear sections, individual players experience severely skewed local loudness and timing delay; only the podium integrates full-hall balance, phrasing, and synchronized tempo changes.",
+                            "Conductors are required primarily to replace missing bar lines in orchestral sheet music so sections know when to turn pages together.",
+                            "The baton creates visual distraction that intentionally slows excitable percussionists down to match slower string bow speeds."
+                        ],
+                        correctAnswer: "Seated inside loud rear sections, individual players experience severely skewed local loudness and timing delay; only the podium integrates full-hall balance, phrasing, and synchronized tempo changes.",
+                        hint: "Analytical Hint: Think about sound propagation across a 16-metre stage and local masking—can a trombonist sitting beside timpani accurately hear how loud they sound to the audience?",
+                        successMsg: "Principle Synthesis: Beyond timekeeping, a conductor acts as a live acoustic balancer and interpretive unifier—compensating for stage-distance lag and local auditory masking so sixty players project one coherent musical line."
+                    },
+                    {
+                        conceptId: 35,
+                        conceptTitle: 'Cognitive Economy of ABA Ternary Form',
+                        instruction: "Reviewing a student's three-minute instrumental composition built from six completely unrelated 30-second themes (A–B–C–D–E–F), examiners recommend restructuring it into modified ternary form (A–B–A'). Why does ABA' create stronger architectural satisfaction?",
+                        visualHTML: `<div>✍️</div>`,
+                        options: [
+                            "It manages listener working memory through unity and contrast: Section B prevents habituation while the varied return of A' rewards recognition with fresh harmonic or orchestral development.",
+                            "Through-composed music without literal repeats is prohibited under Western music theory and cannot maintain a consistent key signature.",
+                            "Repeating Section A cuts composition time in half without offering any measurable perceptual benefit to experienced audiences."
+                        ],
+                        correctAnswer: "It manages listener working memory through unity and contrast: Section B prevents habituation while the varied return of A' rewards recognition with fresh harmonic or orchestral development.",
+                        hint: "Analytical Hint: Apply cognitive load and memory principles to listening—how does a stream of six unrelated themes affect long-term narrative coherence compared with departure and varied return?",
+                        successMsg: "Principle Synthesis: Large-scale form balances novelty against schema recognition; an A–B–A' arch avoids both monotonous repetition and cognitive overload, giving listeners a rewarding sense of structural closure."
+                    }
+                ]
+            },
+            {
+                id: 8,
+                stage: 'Integration / Stem • SOLO Relational (Merit)',
+                soloShort: 'SOLO Relational',
+                title: '8. Stem: Global Genres, Improvisation & Synthesis',
+                icon: '🎷',
+                subject: 'Genre Signifiers, Programme Music, Jazz Harmony, Polyrhythm & Subtractive Synthesis (Concepts 36–40)',
+                characterId: 'svg-takahe',
+                questions: [
+                    {
+                        conceptId: 36,
+                        conceptTitle: 'Multi-Parameter Genre Classification',
+                        instruction: "Three Aotearoa tracks share the exact same key (G minor) and tempo (96 BPM): a roots-reggae dub track, a Baroque cello suite movement, and a modern indie-rock single. Which interacting parameters allow listeners to classify each genre within seconds?",
+                        visualHTML: `<div>🌍</div>`,
+                        options: [
+                            "Converging stylistic signifiers—instrumentation, rhythmic accent placement (such as reggae's off-beat skank and bass drop), production aesthetics, and idiomatic harmonic phrasing.",
+                            "Hidden micro-variations in BPM, because authentic genres cannot overlap within the same 90–100 BPM tempo bracket.",
+                            "Lyrical vocabulary and vocal accent alone, since instrumental arrangement carries minimal weight in genre recognition."
+                        ],
+                        correctAnswer: "Converging stylistic signifiers—instrumentation, rhythmic accent placement (such as reggae's off-beat skank and bass drop), production aesthetics, and idiomatic harmonic phrasing.",
+                        hint: "Analytical Hint: Since key and tempo are held identical across all three tracks, identify the bundle of timbral, rhythmic, and production cues that remain distinct.",
+                        successMsg: "Principle Synthesis: Musical genre is a multi-dimensional cultural constellation rather than a single metric rule; rhythmic groove hierarchy, timbral palette, harmonic syntax, and production space jointly signal style."
+                    },
+                    {
+                        conceptId: 37,
+                        conceptTitle: 'Cross-Modal Mapping in Programme Music',
+                        instruction: "Analysing Beethoven's \"Pastoral\" Symphony alongside a contemporary New Zealand orchestral work depicting a Southerly storm, you observe both evoke wind and thunder without lyrics. How does instrumental programme music achieve reliable narrative imagery?",
+                        visualHTML: `<div>🏛️</div>`,
+                        options: [
+                            "By mapping acoustic analogs of physical phenomena—rapid chromatic scales, tremolo strings, sudden sforzando brass, and timbral shifts—onto shared human perceptual and emotional schemas.",
+                            "By embedding literal digital field recordings of rain and wind underneath orchestral parts whenever lyrics are absent.",
+                            "Solely through printed concert-hall programme notes, since acoustic parameters like tempo and dissonance carry zero cross-modal expressive cues."
+                        ],
+                        correctAnswer: "By mapping acoustic analogs of physical phenomena—rapid chromatic scales, tremolo strings, sudden sforzando brass, and timbral shifts—onto shared human perceptual and emotional schemas.",
+                        hint: "Analytical Hint: Consider why low rumbling timpani tremolos and jagged brass transients evoke storm energy even before a listener reads a piece's title.",
+                        successMsg: "Principle Synthesis: Programme music leverages iconic acoustic mapping—translating physical motion, energy, and spatial scale into pitch contour, timbre, dissonance, and dynamics to trigger vivid non-verbal storytelling."
+                    },
+                    {
+                        conceptId: 38,
+                        conceptTitle: 'Constrained Creativity in Jazz Improvisation',
+                        instruction: "At the Wellington Jazz Festival, a quartet sustains cohesive spontaneous interplay across a twelve-minute modal-and-bebop standard without written solo parts. What structural architecture prevents real-time improvisation from collapsing into dissonance?",
+                        visualHTML: `<div>🎷</div>`,
+                        options: [
+                            "Shared formal constraints—agreed song form, cyclical chord progressions, swung pulse, and harmonic scale-chord fluency—combined with responsive interactive comping and listening.",
+                            "A silent rule requiring the pianist and bassist to lock onto a single unchanging tonic drone whenever a soloist improvises.",
+                            "Pre-memorised note-for-note transcriptions rehearsed in private so ensemble interaction appears spontaneous while avoiding real risk."
+                        ],
+                        correctAnswer: "Shared formal constraints—agreed song form, cyclical chord progressions, swung pulse, and harmonic scale-chord fluency—combined with responsive interactive comping and listening.",
+                        hint: "Analytical Hint: Paradoxically, high-level improvisation relies on deep internalised structure rather than the absence of rules—what shared roadmap aligns all four players?",
+                        successMsg: "Principle Synthesis: Expert improvisation exemplifies automated schema fluency under CLT: internalising form, harmony, and swing frees working memory to invent melodies and react conversationally in real time."
+                    },
+                    {
+                        conceptId: 39,
+                        conceptTitle: 'Polyrhythm & Interlocking Global Timelines',
+                        instruction: "Comparing West African Ewe ensemble drumming (layering 3:4 cross-rhythms over a bell timeline) with Balinese gamelan kotekan (splitting rapid melodies between two interlocking players), what structural insight do both global systems share?",
+                        visualHTML: `<div>🪘</div>`,
+                        options: [
+                            "Both generate complex emergent textures through strict communal interdependence—multiple players lock complementary rhythmic cycles to a shared underlying timeline rather than soloing independently.",
+                            "Both abandon steady pulse in favour of elastic rubato so individual drummers or metallophone players can accelerate expressively.",
+                            "Both are mathematically simpler than Western 4/4 rock grooves because every instrument repeats short patterns without harmonic modulation."
+                        ],
+                        correctAnswer: "Both generate complex emergent textures through strict communal interdependence—multiple players lock complementary rhythmic cycles to a shared underlying timeline rather than soloing independently.",
+                        hint: "Analytical Hint: Notice how neither tradition relies on a single soloist playing every note—how do interlocking parts build a composite whole greater than any individual part?",
+                        successMsg: "Principle Synthesis: Polyrhythmic cross-cycles and gamelan kotekan reveal sophisticated distributed cognition: precise shared timelines let multiple musicians weave shimmering composite grooves impossible for one player alone."
+                    },
+                    {
+                        conceptId: 40,
+                        conceptTitle: 'Subtractive Synthesis & Filter Cutoff Acoustics',
+                        instruction: "Designing a lush synth pad in a studio workstation, you route a harmonically dense sawtooth oscillator through a 24 dB/octave low-pass filter, lower the cutoff frequency, and lengthen the amplitude envelope's attack time. How does this signal chain transform the timbre?",
+                        visualHTML: `<div>🎛️</div>`,
+                        options: [
+                            "The low-pass filter attenuates upper harmonic overtones above the cutoff to soften harsh brightness, while the slow attack removes percussive click to create a smooth swelling pad.",
+                            "The low-pass filter deletes the fundamental pitch below the cutoff while preserving high-frequency buzz, shifting the chord up two octaves.",
+                            "Sawtooth waves contain no overtones until a low-pass filter mathematically synthesises new harmonic frequencies above 5 kHz."
+                        ],
+                        correctAnswer: "The low-pass filter attenuates upper harmonic overtones above the cutoff to soften harsh brightness, while the slow attack removes percussive click to create a smooth swelling pad.",
+                        hint: "Analytical Hint: Read the term \"low-pass\" literally—which frequencies pass through untouched, and which upper partials get carved away? Pair that with a slow envelope attack.",
+                        successMsg: "Principle Synthesis: Subtractive synthesis directly applies acoustic timbre principles: starting with an overtone-rich waveform, a low-pass filter sculpts spectral brightness while envelope shaping controls temporal onset and decay."
+                    }
+                ]
+            },
+            {
+                id: 9,
+                stage: 'Synthesis / Bloom • SOLO Extended Abstract (Excellence)',
+                soloShort: 'SOLO Extended Abstract',
+                title: '9. Bloom: Signal Chains, Mixing & Oral Archives',
+                icon: '🎙️',
+                subject: 'Transducer Selection, Tactile Bass, Room Treatment, Stereo Mixing & Oral Preservation (Concepts 41–45)',
+                characterId: 'svg-kekeno',
+                questions: [
+                    {
+                        conceptId: 41,
+                        conceptTitle: 'Transducer Physics & Polar Pattern Trade-Offs',
+                        instruction: "Recording an acoustic guitar and kōauau ensemble live in a noisy community hall, an engineer must choose between a sensitive omnidirectional condenser microphone and a directional cardioid microphone placed close to each source. Which transducer evaluation is soundest?",
+                        visualHTML: `<div>🎙️</div>`,
+                        options: [
+                            "Although both convert acoustic pressure waves into electrical voltage, the directional cardioid rejects off-axis hall noise and bleed far better, prioritising isolation over natural room ambience.",
+                            "An omnidirectional condenser converts sound directly into digital binary data inside the capsule, eliminating background noise automatically.",
+                            "Cardioid microphones amplify only low frequencies below 200 Hz, making them unsuitable for capturing high-pitched wind instruments."
+                        ],
+                        correctAnswer: "Although both convert acoustic pressure waves into electrical voltage, the directional cardioid rejects off-axis hall noise and bleed far better, prioritising isolation over natural room ambience.",
+                        hint: "Analytical Hint: Weigh the acoustic constraint of a noisy room against microphone polar pickup—what trade-off exists between capturing 360-degree room sound versus rejecting rear bleed?",
+                        successMsg: "Principle Synthesis: All microphones are acoustic-to-electrical transducers, yet engineering excellence lies in matching diaphragm sensitivity and polar directivity to real-world room-noise constraints."
+                    },
+                    {
+                        conceptId: 42,
+                        conceptTitle: 'Long-Wavelength Bass Physics & Tactile Musicianship',
+                        instruction: "At a live concert, sub-bass frequencies near 45 Hz shake wooden floorboards physically while 4 kHz cymbals remain purely auditory, enabling Deaf percussionists such as Dame Evelyn Glennie to perform symphonies with precision. What wave physics explains this sensory divergence?",
+                        visualHTML: `<div>🔊</div>`,
+                        options: [
+                            "Low-frequency subwoofers displace large air volumes with long ~7.6-metre wavelengths that transmit structural vibration efficiently through solids and skin mechanoreceptors, whereas short high-frequency waves dissipate rapidly.",
+                            "Subwoofers deliberately broadcast low-voltage electromagnetic pulses alongside audio signals so audiences can feel rhythmic accents through their footwear.",
+                            "Low-frequency sound waves travel significantly slower than treble waves, accumulating physical momentum as they lag behind the main mix."
+                        ],
+                        correctAnswer: "Low-frequency subwoofers displace large air volumes with long ~7.6-metre wavelengths that transmit structural vibration efficiently through solids and skin mechanoreceptors, whereas short high-frequency waves dissipate rapidly.",
+                        hint: "Analytical Hint: Connect wavelength (λ = v/f) and mechanical displacement to tactile perception—why do long, high-displacement waves couple into wooden floors and human tissue far better than tiny 8 cm treble waves?",
+                        successMsg: "Principle Synthesis: Sound is mechanical wave energy across multiple sensory channels; long-wavelength, high-displacement bass couples into solid structures and human mechanoreceptors, affirming inclusive multisensory musicianship."
+                    },
+                    {
+                        conceptId: 43,
+                        conceptTitle: 'Gain Staging, Dry Capture & Post-Production Flexibility',
+                        instruction: "An amateur band argues that recording lead vocals inside a tiled bathroom saves time by capturing \"free natural reverb\", whereas a studio producer insists on a dry acoustically treated vocal booth. Why does the dry booth provide superior downstream control?",
+                        visualHTML: `<div>🎧</div>`,
+                        options: [
+                            "Baked-in bathroom reflections introduce irreversible phase comb-filtering and muddiness that clash with compression and EQ; capturing a clean dry vocal preserves SNR and lets engineers tailor reverb cleanly in the mix.",
+                            "Acoustic foam panels electronically boost vocal signal voltage before the preamp, removing the need for microphone gain staging.",
+                            "Digital reverb plugins are incapable of simulating natural room decay, so studios prefer completely reverb-free vocals on every finished release."
+                        ],
+                        correctAnswer: "Baked-in bathroom reflections introduce irreversible phase comb-filtering and muddiness that clash with compression and EQ; capturing a clean dry vocal preserves SNR and lets engineers tailor reverb cleanly in the mix.",
+                        hint: "Analytical Hint: Consider irreversibility in a signal chain—what happens when you apply vocal compression later to a track that already has harsh bathroom reflections baked into it?",
+                        successMsg: "Principle Synthesis: Compression raises quiet reflections alongside vocal detail; capturing an isolated, dry source with healthy signal-to-noise ratio protects downstream EQ, dynamics, and bespoke spatial design."
+                    },
+                    {
+                        conceptId: 44,
+                        conceptTitle: 'Stereo Field Architecture & Subtractive EQ Separation',
+                        instruction: "Mixing a dense arrangement of drums, bass, acoustic guitar, kōauau, and vocals in a DAW, every channel peaks near 0 dB in the centre, causing clipping and vocal muddiness. Which combined mixing strategy resolves headroom, clarity, and stereo width simultaneously?",
+                        visualHTML: `<div>🎚️</div>`,
+                        options: [
+                            "Pull faders down to restore mix-bus headroom, keep kick, bass, and lead vocal anchored centrally, pan complementary mid-range textures across the stereo field, and carve overlapping frequency clashes with subtractive EQ.",
+                            "Boost treble frequencies by +10 dB on every track while panning the bass guitar hard left and drums hard right so the centre stays completely empty.",
+                            "Apply heavy limiting across the master bus to flatten clipping distortion without altering individual track faders or stereo placement."
+                        ],
+                        correctAnswer: "Pull faders down to restore mix-bus headroom, keep kick, bass, and lead vocal anchored centrally, pan complementary mid-range textures across the stereo field, and carve overlapping frequency clashes with subtractive EQ.",
+                        hint: "Analytical Hint: Address all three interacting variables—headroom (faders), spatial separation (panning while keeping low-end mono-stable), and spectral unmasking (cutting clashes rather than endlessly boosting).",
+                        successMsg: "Principle Synthesis: Professional mixing treats headroom, stereo panning, and subtractive EQ as one coupled system: anchoring low-end weight centrally while separating mid-range instruments spatially and spectrally yields clarity without distortion."
+                    },
+                    {
+                        conceptId: 45,
+                        conceptTitle: 'Oral Archives, Cognitive Mnemonics & Cultural Continuity',
+                        instruction: "Evaluating heritage preservation methods, a musicologist notes that ancestral waiata and oral epics transmitted whakapapa accurately across centuries without notation or audio files, yet remain vulnerable if community transmission breaks. Why is oral musical heritage both resilient and fragile?",
+                        visualHTML: `<div>📜</div>`,
+                        options: [
+                            "Melodic contour, rhythmic cadence, and communal repetition powerfully chunk long-term memory for high-fidelity transmission, yet continuity depends on living intergenerational practice and respectful tikanga rather than passive storage alone.",
+                            "Oral traditions preserve historical facts accurately only when translated into Western staff notation, because spoken memory inevitably drifts within one generation.",
+                            "Digital audio archives completely replace the need for living performance communities once a waiata has been recorded in lossless stereo."
+                        ],
+                        correctAnswer: "Melodic contour, rhythmic cadence, and communal repetition powerfully chunk long-term memory for high-fidelity transmission, yet continuity depends on living intergenerational practice and respectful tikanga rather than passive storage alone.",
+                        hint: "Analytical Hint: Hold both sides of the synthesis together—why do music and rhythm supercharge human memory across centuries, yet why is an audio file alone insufficient to keep a living tradition alive?",
+                        successMsg: "Principle Synthesis: Oral music functions as a sophisticated cognitive archive combining melodic-rhythmic mnemonics with social accountability; digital preservation supports—but never substitutes for—living intergenerational transmission."
+                    }
+                ]
+            },
+            {
+                id: 10,
+                stage: 'Synthesis / Bloom • SOLO Extended Abstract (Excellence)',
+                soloShort: 'SOLO Extended Abstract',
+                title: '10. Bloom: Acoustic Engineering, Tikanga & Leadership',
+                icon: '👑',
+                subject: 'Sustainable Organology, Live Feedback Control, Cross-Cultural Tikanga, Performance Psych & Leadership (Concepts 46–50)',
+                characterId: 'svg-kakapo',
+                questions: [
+                    {
+                        conceptId: 46,
+                        conceptTitle: 'Systems Integration in Sustainable Instrument Design',
+                        instruction: "Tasked with engineering a tunable concert instrument from salvaged rimu offcuts and recycled fishing line, your first prototype vibrates cleanly when plucked yet produces weak, thin volume and slips flat rapidly. Which integrated redesign resolves all three failure modes?",
+                        visualHTML: `<div>🛠️</div>`,
+                        options: [
+                            "Couple the strings via a rigid bridge to a thin, braced hollow soundbox for impedance-matched resonance, and anchor high-friction tuning pegs with controlled vibrating scale lengths.",
+                            "Mount the strings onto a heavier solid timber block and coat the interior cavity with thick acoustic foam to prevent unwanted wall vibration.",
+                            "Replace the fishing line with looser elastic cords so lower tension reduces peg slippage while naturally boosting low-frequency loudness."
+                        ],
+                        correctAnswer: "Couple the strings via a rigid bridge to a thin, braced hollow soundbox for impedance-matched resonance, and anchor high-friction tuning pegs with controlled vibrating scale lengths.",
+                        hint: "Analytical Hint: Diagnose each failure separately—weak volume signals poor energy radiation (coupling/resonator), and slipping flat signals unstable tension control.",
+                        successMsg: "Principle Synthesis: Functional instrument design integrates three interdependent subsystems: stable tension/length control (pitch), efficient bridge coupling, and a responsive resonating chamber—principles uniting traditional lutherie and sustainable engineering."
+                    },
+                    {
+                        conceptId: 47,
+                        conceptTitle: 'Regenerative Acoustic Feedback Mitigation',
+                        instruction: "During soundcheck for a school arts showcase, a piercing 2.8 kHz feedback squeal erupts whenever an acoustic guitarist moves toward a stage monitor floor wedge. Simply cutting master volume ruins audience audibility. Which engineering sequence solves the regenerative loop cleanly?",
+                        visualHTML: `<div>⚡</div>`,
+                        options: [
+                            "Re-angle the cardioid microphone's rear null directly toward the floor wedge, step the player back slightly to reduce bleed, trim excess monitor gain, and apply a narrow notch EQ cut near 2.8 kHz.",
+                            "Switch to an omnidirectional microphone so acoustic pressure arrives evenly from all angles, cancelling out directional phase loops.",
+                            "Boost monitor treble frequencies above 2.8 kHz so the guitarist hears their instrument clearly enough to play louder than the feedback ring."
+                        ],
+                        correctAnswer: "Re-angle the cardioid microphone's rear null directly toward the floor wedge, step the player back slightly to reduce bleed, trim excess monitor gain, and apply a narrow notch EQ cut near 2.8 kHz.",
+                        hint: "Analytical Hint: Feedback occurs when loop gain exceeds unity at a resonant room-mic frequency. Break the physical acoustic path first using microphone polar geometry before surgically notching the offending frequency.",
+                        successMsg: "Principle Synthesis: Live sound engineers resolve feedback systematically—prioritising physical polar-null placement and gain discipline before targeted narrow-Q notch EQ—preserving audience volume without degrading overall tone."
+                    },
+                    {
+                        conceptId: 48,
+                        conceptTitle: 'Tikanga, Cultural Sovereignty & Acoustic Fusion',
+                        instruction: "Directing a cross-cultural NCEA showcase uniting taonga pūoro (kōauau and pūrerehua), string quartet, and jazz rhythm section, your first draft layers dense amplified cymbals continuously over the soft kōauau while borrowing a local iwi melody without consultation. What two systemic changes make the project exemplary?",
+                        visualHTML: `<div>🤝</div>`,
+                        options: [
+                            "Seek genuine guidance and permission from mana whenua to honour tikanga and cultural authority, and restructure orchestration dynamically so quiet, intimate taonga pūoro occupy unmasked acoustic space.",
+                            "Place close microphones at maximum gain on the kōauau so it can compete at 95 dB over continuous jazz cymbals, keeping the arrangement rhythmically uniform.",
+                            "Strip out all references to the melody's regional whakapapa in the concert programme so the fusion reads as neutral abstract music."
+                        ],
+                        correctAnswer: "Seek genuine guidance and permission from mana whenua to honour tikanga and cultural authority, and restructure orchestration dynamically so quiet, intimate taonga pūoro occupy unmasked acoustic space.",
+                        hint: "Analytical Hint: Notice two linked failures—one ethical/cultural (governance and permission) and one acoustic (trying to force a delicate whisper-level instrument against loud cymbals).",
+                        successMsg: "Principle Synthesis: Authentic Aotearoa fusion unites cultural integrity with acoustic intelligence: consulting mana whenua protects cultural mana and tikanga, while sensitive orchestration honours the delicate sonic ecology of taonga pūoro."
+                    },
+                    {
+                        conceptId: 49,
+                        conceptTitle: 'Performance Psychology & Attentional Control',
+                        instruction: "Minutes before an NCEA live solo exam, sympathetic adrenaline elevates heart rate and tempts a pianist to over-monitor every individual finger movement—causing sudden memory slips in a thoroughly rehearsed passage. Why does internal micro-monitoring trigger choking, and what restores fluency?",
+                        visualHTML: `<div>🌬️</div>`,
+                        options: [
+                            "Conscious step-by-step control disrupts automated procedural schemas (reinvestment); slow diaphragmatic breathing paired with external musical focus—hearing phrasing, tone, and pulse—restores fluid execution.",
+                            "Adrenaline temporarily slows nerve conduction in the fingers, so performers must visually stare at every key and consciously command each note.",
+                            "Pre-performance arousal proves the piece is under-rehearsed; elite concert musicians eliminate sympathetic adrenaline entirely before stepping on stage."
+                        ],
+                        correctAnswer: "Conscious step-by-step control disrupts automated procedural schemas (reinvestment); slow diaphragmatic breathing paired with external musical focus—hearing phrasing, tone, and pulse—restores fluid execution.",
+                        hint: "Analytical Hint: Connect performance psychology back to cognitive architecture—what happens when working memory tries to manually micromanage a motor skill that is already automated in long-term memory?",
+                        successMsg: "Principle Synthesis: Under stress, conscious reinvestment interferes with automated motor execution; physiological down-regulation through breath plus an external musical focus channels adrenaline into poised, expressive performance."
+                    },
+                    {
+                        conceptId: 50,
+                        conceptTitle: 'Acoustic Kaitiakitanga & Musical Leadership',
+                        instruction: "Reflecting across all 50 concepts—from wave physics and SOLO rehearsal diagnostics to studio ethics and taonga pūoro—what defines an accomplished senior musician acting as an acoustic kaitiaki within Aotearoa and global communities?",
+                        visualHTML: `<div>👑</div>`,
+                        options: [
+                            "Synthesising technical fluency, critical listening, acoustic care, and cultural respect to shape healthy sonic environments, sustain living heritage, and empower collaborative creative expression.",
+                            "Prioritising individual virtuosity and maximum production loudness above ensemble balance, room ecology, and cultural context.",
+                            "Treating acoustic physics and cultural traditions as completely separate domains so scientific rules never inform artistic or community decisions."
+                        ],
+                        correctAnswer: "Synthesising technical fluency, critical listening, acoustic care, and cultural respect to shape healthy sonic environments, sustain living heritage, and empower collaborative creative expression.",
+                        hint: "Analytical Hint: Pull the entire Kererū framework together—how do scientific understanding, artistic craft, and ethical stewardship reinforce one another in real-world musical leadership?",
+                        successMsg: "Principle Synthesis: Like the kererū dispersing vital seeds across Aotearoa's canopy, mature musical leadership carries technical mastery, acoustic care, and cultural stewardship out into communities with rigour and manaakitanga."
+                    }
+                ]
+            }
+        ];
+
+        /* =========================================================================
+         * 5. CANOPY CELEBRATION, STATE HELPERS, HUB RENDERING & LEVEL CONTROLLER
+         * ========================================================================= */
+        function burstCanopyConfetti(x, y) {
+            const symbols = ['🌿', '🎵', '🎼', '🍃', '✨'];
+            for (let i = 0; i < 18; i++) {
+                const particle = document.createElement('div');
+                particle.innerText = symbols[Math.floor(Math.random() * symbols.length)];
+                particle.className = 'particle drop-shadow-sm';
+                particle.style.left = x + 'px';
+                particle.style.top = y + 'px';
+
+                const angle = Math.random() * Math.PI * 2;
+                const velocity = 60 + Math.random() * 125;
+                particle.style.setProperty('--tx', `calc(-50% + ${Math.cos(angle) * velocity}px)`);
+                particle.style.setProperty('--ty', `calc(-50% + ${Math.sin(angle) * velocity}px)`);
+                particle.style.setProperty('--rot', `${Math.random() * 240 - 120}deg`);
+
+                document.body.appendChild(particle);
+                setTimeout(() => particle.remove(), 900);
+            }
+        }
+
+        function hideFieldClueBanner() {
+            const banner = document.getElementById('field-clue-banner');
+            if (!banner) return;
+            banner.classList.add('hidden');
+            banner.classList.remove(
+                'bg-fuchsia-50/90', 'border-[#701a75]', 'text-slate-900',
+                'bg-emerald-50/95', 'border-emerald-600', 'text-emerald-950'
+            );
+        }
+
+        function showFeedbackBanner(type, text) {
+            const banner = document.getElementById('field-clue-banner');
+            const label = document.getElementById('field-clue-label');
+            const body = document.getElementById('field-clue-text');
+            if (!banner || !label || !body) return;
+
+            hideFieldClueBanner();
+            if (type === 'clue') {
+                banner.classList.add('bg-fuchsia-50/90', 'border-[#701a75]', 'text-slate-900');
+                label.innerText = '🧭 Analytical Hint';
+                label.className = 'text-xs sm:text-sm font-extrabold uppercase tracking-wider mb-1 text-[#701a75]';
+            } else {
+                banner.classList.add('bg-emerald-50/95', 'border-emerald-600', 'text-emerald-950');
+                label.innerText = '✅ Principle Synthesis';
+                label.className = 'text-xs sm:text-sm font-extrabold uppercase tracking-wider mb-1 text-emerald-800';
+            }
+            body.innerText = text;
+            banner.classList.remove('hidden');
+        }
+
+        function hideLoadingOverlayImmediate() {
+            if (levelTransitionTimer) { clearTimeout(levelTransitionTimer); levelTransitionTimer = null; }
+            if (loadingFadeTimer) { clearTimeout(loadingFadeTimer); loadingFadeTimer = null; }
+            const loader = document.getElementById('loading-overlay');
+            if (!loader) return;
+            loader.classList.add('hidden', 'opacity-0');
+            loader.classList.remove('pointer-events-auto');
+        }
+
+        function resetQaUnlockButton() {
+            const btn = document.getElementById('btn-qa-unlock');
+            if (!btn) return;
+            if (GameState.qaUnlockAll) {
+                btn.innerText = '🔓 All 10 Unlocked';
+                btn.classList.remove('bg-slate-50', 'border-emerald-300/90', 'text-emerald-950');
+                btn.classList.add('bg-fuchsia-50', 'border-[#701a75]', 'text-[#701a75]');
+            } else {
+                btn.innerText = '🔓 QA Unlock All';
+                btn.classList.remove('bg-fuchsia-50', 'border-[#701a75]', 'text-[#701a75]');
+                btn.classList.add('bg-slate-50', 'border-emerald-300/90', 'text-emerald-950');
+            }
+        }
+
+        function returnToHub() {
+            GameState.currentScreen = 'hub';
+            GameState.isTransitioning = false;
+            stopSpeech();
+            hideLoadingOverlayImmediate();
+            hideFieldClueBanner();
+            document.getElementById('screen-level').classList.replace('slide-in-right', 'slide-out-right');
+            document.getElementById('screen-hub').classList.replace('slide-out-left', 'slide-in-right');
+            renderHub();
+        }
+
+        function renderHub() {
+            const container = document.getElementById('map-nodes');
+            container.innerHTML = '';
+
+            levelsData.forEach((level) => {
+                const isLocked = !GameState.qaUnlockAll && level.id > GameState.unlockedLevel;
+                const isBloom = level.id >= 9;
+                const stageAccent = isLocked
+                    ? 'text-slate-400'
+                    : (isBloom ? 'text-[#701a75]' : 'text-teal-700');
+
+                const btn = document.createElement('button');
+                btn.className = `game-btn p-4 sm:p-5 rounded-2xl border-2 sm:border-4 border-white text-left flex items-center gap-3.5 sm:gap-4 w-full ${isLocked ? 'bg-slate-200/90 level-locked text-slate-400' : 'bg-white/95 hover:bg-emerald-50/70 shadow-md'}`;
+                btn.innerHTML = `
+                    <div class="text-3xl sm:text-4xl drop-shadow-sm shrink-0">${isLocked ? '🔒' : level.icon}</div>
+                    <div class="flex-1 min-w-0">
+                        <div class="text-[10px] sm:text-xs font-extrabold uppercase tracking-wider ${stageAccent}">${level.stage}</div>
+                        <div class="text-base sm:text-xl text-slate-800 truncate serif-heading pt-0.5">${level.title}</div>
+                        <div class="text-xs sm:text-sm font-medium mt-0.5 ${isLocked ? 'text-slate-400' : 'text-slate-600'}">${isLocked ? 'Complete previous module to unlock' : level.subject}</div>
+                    </div>
+                `;
+                if (!isLocked) btn.onclick = () => loadLevel(level);
+                container.appendChild(btn);
+            });
+        }
+
+        function loadLevel(level, isNextQuestion = false) {
+            GameState.currentLevelObj = level;
+            GameState.currentScreen = 'level';
+            GameState.isTransitioning = false;
+            hideFieldClueBanner();
+
+            if (!isNextQuestion) {
+                GameState.currentQuestionIndex = 0;
+                document.getElementById('screen-hub').classList.replace('slide-in-right', 'slide-out-left');
+                document.getElementById('screen-level').classList.replace('slide-out-right', 'slide-in-right');
+            }
+
+            const currentQ = level.questions[GameState.currentQuestionIndex];
+
+            // Milestone Progress Tracker
+            const progressContainer = document.getElementById('level-progress');
+            progressContainer.innerHTML = '';
+            for (let i = 0; i < level.questions.length; i++) {
+                const dot = document.createElement('span');
+                dot.innerText = '◆';
+                dot.className = `text-xs sm:text-lg ${i <= GameState.currentQuestionIndex ? 'milestone-filled text-emerald-700' : 'milestone-empty text-slate-300'}`;
+                progressContainer.appendChild(dot);
+            }
+
+            document.getElementById('solo-badge').innerText = level.soloShort;
+            document.getElementById('concept-badge').innerText = `Concept #${currentQ.conceptId} • ${currentQ.conceptTitle}`;
+            document.getElementById('level-instruction').innerText = currentQ.instruction;
+            document.getElementById('level-visual').innerHTML = currentQ.visualHTML;
+            document.getElementById('level-character').innerHTML = document.getElementById(level.characterId).innerHTML;
+            document.getElementById('level-character').className = 'animate-float transform scale-95 sm:scale-100 origin-bottom filter drop-shadow-lg';
+
+            const optionsContainer = document.getElementById('level-options');
+            optionsContainer.innerHTML = '';
+
+            // Unbiased Fisher-Yates shuffle
+            const shuffledOptions = shuffleArray(currentQ.options);
+
+            // Kererū Canopy Editorial Option Cards (refined border-2 sm:border-4)
+            const cardThemes = [
+                'bg-emerald-50/90 border-emerald-300 text-slate-800',
+                'bg-teal-50/90 border-teal-300 text-slate-800',
+                'bg-fuchsia-50/80 border-fuchsia-300 text-slate-800'
+            ];
+
+            shuffledOptions.forEach((opt, idx) => {
+                const row = document.createElement('div');
+                row.className = 'flex items-stretch gap-2 sm:gap-2.5 w-full';
+
+                const baseBtnClass = `option-answer-btn game-btn ${cardThemes[idx % cardThemes.length]} hover:brightness-[0.97] font-semibold text-sm sm:text-lg py-3.5 px-4 sm:py-4 sm:px-5 rounded-2xl border-2 sm:border-4 flex-1 h-auto min-h-[78px] sm:min-h-[84px] whitespace-normal break-words leading-snug flex items-center justify-start text-left shadow-sm relative overflow-hidden`;
+                const btn = document.createElement('button');
+                btn.className = baseBtnClass;
+                btn.dataset.originalClass = baseBtnClass;
+                btn.innerHTML = `<span class="relative z-10">${opt}</span>`;
+                btn.onclick = () => checkAnswer(opt, level, btn);
+
+                const ttsOptionBtn = document.createElement('button');
+                ttsOptionBtn.type = 'button';
+                ttsOptionBtn.id = `tts-opt-${idx}`;
+                ttsOptionBtn.className = 'option-tts-btn game-btn bg-white hover:bg-emerald-50 border-teal-300 text-teal-900 rounded-2xl border-2 sm:border-4 px-3 sm:px-4 flex items-center justify-center text-lg sm:text-xl shadow-sm shrink-0';
+                ttsOptionBtn.title = 'Listen to this option';
+                ttsOptionBtn.setAttribute('aria-label', 'Listen to option: ' + opt);
+                ttsOptionBtn.innerText = '🔊';
+                ttsOptionBtn.onclick = (e) => {
+                    e.stopPropagation();
+                    if (GameState.isTransitioning) return;
+                    speak(opt, null, btn);
+                };
+
+                row.appendChild(btn);
+                row.appendChild(ttsOptionBtn);
+                optionsContainer.appendChild(row);
+            });
+
+            document.getElementById('level-playarea').scrollTop = 0;
+            if (GameState.autoReadEnabled) {
+                speak(currentQ.instruction, null, 'instruction-box');
+            } else {
+                stopSpeech();
+            }
+        }
+
+        function checkAnswer(selected, level, btnElement) {
+            if (GameState.isTransitioning) return;
+            const currentQ = level.questions[GameState.currentQuestionIndex];
+            const allBtns = document.getElementById('level-options').querySelectorAll('.option-answer-btn');
+            const allTtsBtns = document.getElementById('level-options').querySelectorAll('.option-tts-btn');
+
+            if (selected === currentQ.correctAnswer) {
+                GameState.isTransitioning = true;
+                SoundManager.playSuccess();
+                allBtns.forEach(b => b.disabled = true);
+                allTtsBtns.forEach(b => b.disabled = true);
+
+                btnElement.className = 'option-answer-btn game-btn bg-[#065f46] border-emerald-800 text-white font-semibold text-sm sm:text-lg py-3.5 px-4 sm:py-4 sm:px-5 rounded-2xl border-2 sm:border-4 flex-1 scale-[1.01] h-auto min-h-[78px] sm:min-h-[84px] whitespace-normal break-words leading-snug flex items-center justify-start text-left z-10 transition-transform duration-300 shadow-lg';
+
+                const rect = btnElement.getBoundingClientRect();
+                burstCanopyConfetti(rect.left + rect.width / 2, rect.top + rect.height / 2);
+
+                const charEl = document.getElementById('level-character');
+                charEl.classList.remove('error-shake', 'animate-float');
+                charEl.classList.add('animate-composed-settle');
+
+                const synthesisText = currentQ.successMsg.replace(/^Principle Synthesis:\s*/i, '');
+                showFeedbackBanner('synthesis', synthesisText);
+
+                const advanceAfterFeedback = () => {
+                    if (GameState.currentScreen !== 'level') return;
+
+                    if (GameState.currentQuestionIndex < level.questions.length - 1) {
+                        const loader = document.getElementById('loading-overlay');
+                        loader.classList.remove('hidden');
+                        loader.classList.add('pointer-events-auto');
+                        loadingFadeTimer = setTimeout(() => loader.classList.remove('opacity-0'), 10);
+
+                        levelTransitionTimer = setTimeout(() => {
+                            if (GameState.currentScreen !== 'level') return;
+                            GameState.currentQuestionIndex++;
+                            loadLevel(level, true);
+                            loader.classList.add('opacity-0');
+                            loader.classList.remove('pointer-events-auto');
+                            loadingFadeTimer = setTimeout(() => loader.classList.add('hidden'), 300);
+                        }, 800);
+                    } else {
+                        GameState.isTransitioning = false;
+                        if (level.id === levelsData.length) {
+                            const finaleKereru = document.getElementById('finale-kereru');
+                            if (finaleKereru) {
+                                finaleKereru.innerHTML = document.getElementById('svg-kereru').innerHTML
+                                    .replace(/id="kereru-/g, 'id="finale-kereru-')
+                                    .replace(/url\(#kereru-/g, 'url(#finale-kereru-');
+                            }
+                            const modal = document.getElementById('modal-finale');
+                            modal.classList.remove('hidden');
+                            setTimeout(() => document.getElementById('finale-box').classList.remove('scale-90'), 10);
+                            speak("Tino Pai Rawa Atu! You completed Kererū's Advanced Music Journey across all fifty senior secondary concepts in acoustics, taonga pūoro, ensemble analysis, studio engineering, and cultural tikanga.", null, null);
+                        } else {
+                            const modal = document.getElementById('modal-success');
+                            modal.classList.remove('hidden');
+                            setTimeout(() => document.getElementById('success-box').classList.remove('scale-90'), 10);
+                            speak("Ka pai! Module complete. Ready for the next stage on the module map.", null, null);
+                            if (GameState.unlockedLevel === level.id) GameState.unlockedLevel++;
+                        }
+                    }
+                };
+
+                speak(synthesisText, advanceAfterFeedback, btnElement);
+            } else {
+                SoundManager.playError();
+
+                const originalClass = btnElement.dataset.originalClass || btnElement.className;
+                btnElement.className = 'option-answer-btn game-btn bg-[#881337] border-rose-900 text-white font-semibold text-sm sm:text-lg py-3.5 px-4 sm:py-4 sm:px-5 rounded-2xl border-2 sm:border-4 flex-1 h-auto min-h-[78px] sm:min-h-[84px] whitespace-normal break-words leading-snug flex items-center justify-start text-left shadow-md';
+
+                if (btnElement.resetTimer) clearTimeout(btnElement.resetTimer);
+                btnElement.resetTimer = setTimeout(() => {
+                    if (!GameState.isTransitioning) btnElement.className = originalClass;
+                }, 650);
+
+                const charEl = document.getElementById('level-character');
+                charEl.classList.remove('animate-float', 'animate-composed-settle');
+                void charEl.offsetWidth;
+                charEl.classList.add('error-shake');
+                setTimeout(() => {
+                    charEl.classList.remove('error-shake');
+                    if (!GameState.isTransitioning) charEl.classList.add('animate-float');
+                }, 400);
+
+                const clueText = currentQ.hint.replace(/^Analytical Hint:\s*/i, '');
+                showFeedbackBanner('clue', clueText);
+                speak('Re-examine the variables. ' + clueText, null, 'instruction-box');
+            }
+        }
+
+        /* =========================================================================
+         * 6. SINGLE-BOUND EVENT LISTENERS & INITIALIZATION
+         * ========================================================================= */
+        window.onload = () => {
+            // Render miniature flagship Kererū SVG inside the Hub badge
+            const hubMini = document.getElementById('hub-kereru-mini');
+            const kereruTpl = document.getElementById('svg-kereru');
+            if (hubMini && kereruTpl) {
+                hubMini.innerHTML = kereruTpl.innerHTML
+                    .replace(/id="kereru-/g, 'id="mini-kereru-')
+                    .replace(/url\(#kereru-/g, 'url(#mini-kereru-')
+                    .replace(/w-24 h-24 sm:w-36 sm:h-36 drop-shadow-xl/, 'w-6 h-6');
+            }
+
+            loadVoices();
+            resetQaUnlockButton();
+
+            document.getElementById('btn-back').addEventListener('click', returnToHub);
+
+            document.getElementById('btn-next').addEventListener('click', () => {
+                stopSpeech();
+                document.getElementById('success-box').classList.add('scale-90');
+                setTimeout(() => document.getElementById('modal-success').classList.add('hidden'), 200);
+                returnToHub();
+            });
+
+            document.getElementById('btn-restart').addEventListener('click', () => {
+                stopSpeech();
+                document.getElementById('finale-box').classList.add('scale-90');
+                setTimeout(() => document.getElementById('modal-finale').classList.add('hidden'), 200);
+                GameState.unlockedLevel = 1;
+                GameState.qaUnlockAll = false;
+                resetQaUnlockButton();
+                returnToHub();
+            });
+
+            document.getElementById('btn-qa-unlock').addEventListener('click', () => {
+                GameState.qaUnlockAll = !GameState.qaUnlockAll;
+                resetQaUnlockButton();
+                renderHub();
+            });
+
+            // Clean replay / stop toggle for senior secondary autonomy
+            document.getElementById('btn-speech').addEventListener('click', () => {
+                if (GameState.isTransitioning) return;
+                if (GameState.isSpeaking) {
+                    stopSpeech();
+                    return;
+                }
+                if (GameState.currentScreen === 'hub') {
+                    speak(document.getElementById('hub-instruction').innerText, null, null);
+                } else if (GameState.currentScreen === 'level' && GameState.currentLevelObj) {
+                    speak(GameState.currentLevelObj.questions[GameState.currentQuestionIndex].instruction, null, 'instruction-box');
+                }
+            });
+
+            document.getElementById('btn-speed').addEventListener('click', () => {
+                const mode = SpeechPacing.cycle();
+                document.getElementById('speed-icon').innerText = mode.icon;
+                document.getElementById('speed-label').innerText = mode.label;
+                document.getElementById('btn-speed').title = mode.title;
+
+                if (GameState.isTransitioning) return;
+                if (GameState.currentScreen === 'hub') {
+                    speak(document.getElementById('hub-instruction').innerText, null, null);
+                } else if (GameState.currentScreen === 'level' && GameState.currentLevelObj) {
+                    speak(GameState.currentLevelObj.questions[GameState.currentQuestionIndex].instruction, null, 'instruction-box');
+                }
+            });
+
+            document.getElementById('instruction-box').addEventListener('click', () => {
+                if (GameState.isTransitioning) return;
+                if (GameState.currentScreen === 'level' && GameState.currentLevelObj) {
+                    speak(GameState.currentLevelObj.questions[GameState.currentQuestionIndex].instruction, null, 'instruction-box');
+                }
+            });
+
+            document.getElementById('btn-educator').addEventListener('click', () => {
+                if (GameState.isTransitioning) return;
+                stopSpeech();
+                loadVoices();
+                document.getElementById('modal-educator').classList.remove('hidden');
+                setTimeout(() => document.getElementById('educator-box').classList.remove('scale-90'), 10);
+            });
+
+            document.getElementById('btn-close-educator').addEventListener('click', () => {
+                stopSpeech();
+                document.getElementById('educator-box').classList.add('scale-90');
+                setTimeout(() => document.getElementById('modal-educator').classList.add('hidden'), 200);
+            });
+
+            document.getElementById('voice-select').addEventListener('change', (e) => {
+                userSelectedVoiceURI = e.target.value;
+                manualVoiceOverride = Boolean(userSelectedVoiceURI);
+                loadVoices();
+            });
+
+            document.getElementById('toggle-autoread').addEventListener('change', (e) => {
+                GameState.autoReadEnabled = Boolean(e.target.checked);
+                if (!GameState.autoReadEnabled) stopSpeech();
+            });
+
+            document.getElementById('btn-test-voice').addEventListener('click', () => {
+                if (GameState.isTransitioning) return;
+                loadVoices();
+                speak("Kia ora! Welcome to Kererū's Advanced Music Journey across Aotearoa, where acoustics, taonga pūoro, kapa haka harmony, studio signal chains, and cultural tikanga unite. Ka pai!", null, null);
+            });
+
+            document.getElementById('btn-music').addEventListener('click', () => SoundManager.toggleMusic());
+            document.getElementById('btn-sfx').addEventListener('click', () => SoundManager.toggleSfx());
+
+            document.body.addEventListener('click', (e) => {
+                const btn = e.target.closest('.game-btn');
+                const silentIds = ['btn-music', 'btn-sfx', 'btn-speech', 'btn-speed', 'btn-test-voice'];
+                if (btn && !silentIds.includes(btn.id) && !btn.classList.contains('option-tts-btn') && !btn.classList.contains('option-answer-btn')) {
+                    SoundManager.playClick();
+                }
+            });
+
+            renderHub();
+        };
+    </script>
+</body>
+</html>
